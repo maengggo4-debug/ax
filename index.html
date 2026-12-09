@@ -595,7 +595,7 @@ async function renderPlace(){
     </div>
     <div class="card"><div class="h3 flush">활동 기록</div>
       <button id="btnMic" class="mic" type="button"><span class="dot"></span><span id="micTxt">눌러서 말하기</span></button>
-      <div class="hint" id="micHint">말하면 유형·활동·결과·다음 액션일과 메모 요약이 자동으로 채워집니다. 직접 써도 됩니다.</div>
+      <div class="hint" id="micHint">${S.boot.config && S.boot.config.aiEnabled ? '말을 마치면 AI가 유형·활동·결과·다음 액션일·메모 요약을 채웁니다.' : '말하면 유형·활동·결과·다음 액션일과 메모 요약이 자동으로 채워집니다.'} 직접 써도 됩니다.</div>
       <label class="sub mt12" for="voice" style="display:block">받아쓴 내용</label>
       <textarea id="voice" class="voice mt8" placeholder="예) 관리소장 면담했고 인터넷 약정이 3월 만료라서 2월 10일에 재방문하기로 함">${esc(S.form.text)}</textarea>
       <div class="field"><label for="fMemo">메모 요약${S.form.auto.memo && !S.form.touched.memo ? '<span class="auto">자동</span>' : ''}</label>
@@ -608,7 +608,8 @@ async function renderPlace(){
     <div class="h3">이 건물 활동 이력</div><div id="pHist"><div class="spinner"></div></div>`;
   $('#pBack').onclick = () => { S.place = null; renderAct(); };
   let ph;
-  $('#voice').oninput = e => { S.form.text = e.target.value; clearTimeout(ph); ph = setTimeout(() => { applyParse(); refreshMemo(); drawFields(); }, 400); };
+  let ah;
+  $('#voice').oninput = e => { S.form.text = e.target.value; clearTimeout(ph); clearTimeout(ah); ph = setTimeout(() => { applyParse(); refreshMemo(); drawFields(); }, 400); ah = setTimeout(() => AI.run(), 1500); };
   $('#fMemo').oninput = e => { S.form.memo = e.target.value; S.form.touched.memo = true; };
   Mic.bind();
   $('#btnSave').onclick = saveActivity;
@@ -691,8 +692,38 @@ function summarizeNote(t){
   if (m.length > 160) m = m.slice(0, 157) + '…';
   return m;
 }
+const AI = {
+  seq: 0, busy: false, lastText: '',
+  enabled(){ return !!(S.boot && S.boot.config && S.boot.config.aiEnabled); },
+  async run(){
+    const f = S.form; const t = (f.text || '').trim();
+    if (!this.enabled() || t.length < 6 || t === this.lastText) return;
+    this.lastText = t; const my = ++this.seq; this.busy = true; this.paint();
+    try {
+      const r = await call('analyzeNote', { text: t, seg: S.place && S.place.seg || '', place: S.place && S.place.name || '' });
+      if (my !== this.seq || f !== S.form) return;
+      if (r && r.ai) {
+        ['seg','type','result','next'].forEach(k => {
+          if (f.touched[k]) return;
+          if (k === 'seg' && S.place && S.place.seg) return;
+          if (r[k]) { f[k] = r[k]; f.auto[k] = 'ai'; }
+        });
+        if (r.memo && !f.touched.memo) { f.memo = r.memo; f.auto.memo = 'ai'; const el = $('#fMemo'); if (el) el.value = f.memo; }
+        drawFields(); this.state = 'ok';
+      } else this.state = r && r.reason ? 'fail:' + r.reason : 'off';
+    } catch(e){ this.state = 'fail:' + e.message; }
+    finally { if (my === this.seq) { this.busy = false; this.paint(); } }
+  },
+  paint(){
+    const h = $('#micHint'); if (!h) return;
+    if (this.busy) h.innerHTML = '<b>AI가 분석하는 중…</b>';
+    else if (this.state === 'ok') h.innerHTML = 'AI가 유형·결과·다음 액션일·메모를 채웠습니다. 틀린 곳은 눌러서 고치세요.';
+    else if (this.state && this.state.indexOf('fail:') === 0) h.textContent = 'AI 분석을 못 해서 기본 규칙으로 채웠습니다. (' + this.state.slice(5) + ')';
+    const lb = $('label[for=fMemo]'); if (lb) lb.innerHTML = '메모 요약' + (S.form.auto.memo && !S.form.touched.memo ? `<span class="auto">${S.form.auto.memo === 'ai' ? 'AI' : '자동'}</span>` : '');
+  }
+};
 function refreshMemo(){
-  const f = S.form; if (f.touched.memo) return;
+  const f = S.form; if (f.touched.memo || f.auto.memo === 'ai') return;
   f.memo = summarizeNote(f.text); f.auto.memo = !!f.memo;
   const el = $('#fMemo'); if (el && document.activeElement !== el) el.value = f.memo;
 }
@@ -719,7 +750,7 @@ const Mic = {
       applyParse(); refreshMemo(); drawFields();
     };
     r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('마이크 권한을 허용해 주세요.'); else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('음성 인식 오류: ' + e.error); };
-    r.onend = () => { this.on = false; this.paint(); S.form.text = (this.base + finals).trim() || S.form.text; const v = $('#voice'); if (v) v.value = S.form.text; applyParse(); refreshMemo(); drawFields(); };
+    r.onend = () => { this.on = false; this.paint(); S.form.text = (this.base + finals).trim() || S.form.text; const v = $('#voice'); if (v) v.value = S.form.text; applyParse(); refreshMemo(); drawFields(); AI.run(); };
     try { r.start(); this.on = true; this.paint(); } catch(e){ toast('음성 인식을 시작할 수 없습니다.'); }
   },
   stop(){ try { this.rec && this.rec.stop(); } catch(e){} }
@@ -729,12 +760,13 @@ function applyParse(){
   ['seg','type','result','target','next'].forEach(k => {
     if (f.touched[k]) return;
     if (k === 'seg' && S.place && S.place.seg) return; // 건물 유형을 이미 알면(아파트 단지 등) 말로 바꾸지 않음
+    if (f.auto[k] === 'ai') return;
     if (p[k]) { f[k] = p[k]; f.auto[k] = true; } else if (f.auto[k]) { f[k] = ''; f.auto[k] = false; }
   });
 }
 function drawFields(){
   const f = S.form; const L = S.boot.lists; const box = $('#fFields'); if (!box) return;
-  const autoTag = k => f.auto[k] && !f.touched[k] ? '<span class="auto">자동</span>' : '';
+  const autoTag = k => f.auto[k] && !f.touched[k] ? `<span class="auto">${f.auto[k] === 'ai' ? 'AI' : '자동'}</span>` : '';
   const chipSet = (k, arr) => `<div class="chips cwrap">${arr.map(x => `<button class="chip ${f[k]===x?'on':''}" data-k="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   box.innerHTML = `
     <div class="field"><label>유형 *${autoTag('seg')}</label>${chipSet('seg', L.segments)}</div>
@@ -773,7 +805,7 @@ async function saveActivity(){
     if (r.placeId) { x.id = r.placeId; x.saved = true; }
     S.opps = [];
     startForm({ seg: f.seg }); S.form.auto.seg = true;
-    $('#voice').value = ''; $('#fMemo').value = ''; drawFields(); loadPlaceHistory();
+    AI.lastText = ''; AI.state = ''; $('#voice').value = ''; $('#fMemo').value = ''; drawFields(); loadPlaceHistory();
     if (showBob) {
       $('#afterSave').innerHTML = `<div class="bobbox"><b>BOB에 접수할까요?</b><div class="sub mt8">고객 연락처는 BOB에서 동의 절차와 함께 입력합니다.</div><button class="btn sm red mt8" id="btnBob">BOB 접수하기</button></div>`;
       $('#btnBob').onclick = async () => {
@@ -1137,13 +1169,13 @@ const Mock = (function(){
   const rank = { '신규':0,'방문예정':1,'접촉완료':2,'제안':3,'리드전환':4 };
   function setStatus(o, s, by){ if (o.status === s) return; o.status = s; o.updated = new Date().toISOString(); if (o.owner) hist.push({ at: o.updated, id: o.id, to: s, owner: o.owner }); }
   return { api(token, action, p){
-    if (action === 'config') return ok({ appName: '경기남부 영업 AX', bobUrl: '', aiEnabled: false, pushReady: false });
+    if (action === 'config') return ok({ appName: '경기남부 영업 AX', bobUrl: '', aiEnabled: true, pushReady: false });
     if (action === 'requestCode') { if (!/@kt\.com$/.test(String(p.email))) return fail('@kt.com 회사 메일 주소를 입력하세요.'); return ok({ sent: true, message: p.email + ' 로 인증번호를 보냈습니다. 10분 안에 입력하세요. (미리보기: kim@kt.com / jung@kt.com / maeng@kt.com)' }); }
     if (action === 'verifyCode') { const u0 = users.find(u => u.email === String(p.email)); if (!u0 || String(p.code) !== '123456') return fail('인증번호가 맞지 않습니다. (미리보기 번호 123456, 메일 kim@kt.com / jung@kt.com / maeng@kt.com)'); const tk = 'demo' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); sessions[tk] = u0.emp; return ok({ token: tk, user: u0, days: 30 }); }
     if (action === 'logout') { delete sessions[token]; return ok({}); }
     const u = userOf(sessions[token]); if (!u) return fail('로그인이 필요합니다.', true);
     if (action === 'testPush' || action === 'registerDevice') return fail('미리보기에서는 푸시를 보낼 수 없습니다.');
-    if (action === 'bootstrap') return ok({ user: u, config: {}, lists: { regions:['평택','오산','화성','안성'], segments:['아파트','소상공인','빌딩'], statuses:['신규','방문예정','접촉완료','제안','리드전환','보류','제외'], actTypes:['방문','전화','제안','관리','전환'], results:['긍정','보류','거절','정보수집'] },
+    if (action === 'bootstrap') return ok({ user: u, config: { aiEnabled: true }, lists: { regions:['평택','오산','화성','안성'], segments:['아파트','소상공인','빌딩'], statuses:['신규','방문예정','접촉완료','제안','리드전환','보류','제외'], actTypes:['방문','전화','제안','관리','전환'], results:['긍정','보류','거절','정보수집'] },
       members: u.role === '관리자' ? users : u.role === '부서장' ? users.filter(x => x.dept === u.dept) : [], depts: [u.dept] });
     if (action === 'opps') {
       let l = opps.filter(o => !p.region || o.region === p.region);
@@ -1159,6 +1191,7 @@ const Mock = (function(){
     if (action === 'myPlaces') { const by = {}; acts.filter(a => a.emp === u.emp && a.placeId).forEach(a => { const x = by[a.placeId] = by[a.placeId] || { n: 0, last: '', a }; x.n++; if (a.at > x.last) { x.last = a.at; x.a = a; } });
       return ok(Object.keys(by).map(id => { const mp = mplaces.find(m => m.id === id); const o = id.charAt(0) === 'O' ? opps.find(x => 'O' + x.id === id) : null; const b = by[id];
         return Object.assign({ id, src: mp ? 'kakao' : o ? 'radar' : 'manual', name: b.a.target, addr: mp ? mp.addr : o ? o.addr : '', road: mp ? mp.road : '', lat: mp ? mp.lat : '', lng: mp ? mp.lng : '', seg: b.a.seg, oppId: o ? o.id : '', saved: true }, { acts: b.n, last: b.last, lastType: b.a.type }); }).sort((a,b) => b.last < a.last ? -1 : 1)); }
+    if (action === 'analyzeNote') { const q = parseNote(p.text || ''); return ok({ ai: true, seg: p.seg || q.seg || '', type: q.type || '', result: q.result || '', next: q.next || '', memo: summarizeNote(p.text || '').replace(/ \/ /g, ', ') }); }
     if (action === 'apts') { const st = {}; acts.forEach(a => { if (String(a.placeId).charAt(0) !== 'A') return; const x = st[a.placeId] = st[a.placeId] || { n: 0, last: '' }; x.n++; if (a.date >= x.last) { x.last = a.date; x.lastType = a.type; x.lastResult = a.result; } });
       return ok({ items: mapts.filter(a => !p.region || a.region === p.region).map(a => { const o = Object.assign({}, a, { code: a.code.slice(1) }); const x = st['A' + o.code]; if (x) { o.acts = x.n; o.last = x.last; o.lastType = x.lastType; o.lastResult = x.lastResult; } return o; }), updated: today() }); }
     if (action === 'placeDetail') { const id = String(p.id); const ma = id.charAt(0) === 'A' ? mapts.find(a => a.code === id) : null; const o = id.charAt(0) === 'O' ? opps.find(x => 'O' + x.id === id) : null; const mp = mplaces.find(m => m.id === id);

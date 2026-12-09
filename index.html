@@ -216,6 +216,7 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
 <div class="wrap">
 
   <!-- 로그인 -->
+  <div id="bootWait" class="hidden" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:rgba(255,255,255,.75);font-size:14px"><div class="spinner"></div>로그인 확인 중…</div>
   <section id="login">
     <div class="brand"><span class="mark"></span><h1>경기남부 영업 AX</h1></div>
     <p class="lead">영업기회 · 활동 기록 · 영업 현황</p>
@@ -917,7 +918,14 @@ if (LIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.j
 (async function init(){
   if (!LIVE) $('#demoBox').classList.remove('hidden');
   const t = store.get('ax_token');
-  if (t) { S.token = t; $('#email').value = store.get('ax_email') || ''; try { await enterApp(); return; } catch(e){ S.token = null; store.del('ax_token'); $('#loginMsg').textContent = ''; } }
+  if (t) {
+    // 저장된 로그인(30일)을 확인하는 동안 로그인 화면을 숨김 — 확인 중에 인증번호를 요청하는 혼선 방지
+    $('#login').classList.add('hidden'); $('#bootWait').classList.remove('hidden');
+    S.token = t; $('#email').value = store.get('ax_email') || '';
+    try { await enterApp(); $('#bootWait').classList.add('hidden'); return; }
+    catch(e){ S.token = null; store.del('ax_token'); $('#loginMsg').textContent = ''; }
+    $('#bootWait').classList.add('hidden'); $('#login').classList.remove('hidden');
+  }
   else $('#email').value = store.get('ax_email') || '';
 })();
 

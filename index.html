@@ -232,6 +232,7 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs div{position:relative}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:var(--r);border:1px solid var(--line)}
 .thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#000;color:#fff;font-size:13px;cursor:pointer}
 .field .addph,.addph{margin:0;width:72px;height:72px;border:1px dashed var(--stone);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--mute);cursor:pointer;background:#fff}
+.bobtxt{white-space:pre-wrap;word-break:keep-all;font:14px/1.6 inherit;background:#f7f7f7;border-radius:var(--r);padding:12px;margin:10px 0;color:var(--ink);font-family:inherit}
 .track{font-size:26px;font-weight:800;letter-spacing:.5px;color:var(--ink);margin:8px 0}
 .mine-li{padding:12px 0;border-top:1px solid var(--line)}.mine-li:first-child{border-top:0}
 .mine-li .r1{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--ink)}.mine-li .r2{font-size:13px;color:var(--mute);margin-top:2px}
@@ -1050,15 +1051,20 @@ async function sendBob(st){
     const r = await call('bobSubmit', Object.assign({}, f, { cat: st.cat }));
     store.set('bob.tel', f.repTel || '');
     S.bob = null;
-    history.replaceState({ v: 'bobDone', track: r.track, label: r.label }, ''); S.navState = { v: 'bobDone', track: r.track, label: r.label };
+    const done = { v: 'bobDone', track: r.track, label: r.label, text: r.text || '' }; history.replaceState(done, ''); S.navState = done;
     renderBobDone(S.navState);
   } catch(e){ toast(e.message, 3500); b.disabled = false; b.textContent = '접수하기'; }
 }
 function renderBobDone(st){
-  $('#v-sub').innerHTML = `<div class="card deco" style="text-align:center;padding:28px 16px;margin-top:12px">
-      <div class="sub">${esc(st.label)} 접수 완료</div><div class="track">${esc(st.track)}</div>
-      <div class="sub">추적번호로 진행 상황을 확인할 수 있습니다.</div></div>
+  $('#v-sub').innerHTML = `<div class="card deco" style="text-align:center;padding:24px 16px 16px;margin-top:12px">
+      <div class="sub">${esc(st.label)} 접수 완료</div><div class="track">${esc(st.track)}</div></div>
+    ${st.text ? `<div class="card"><b>접수 내용</b><pre class="bobtxt" id="dTxt">${esc(st.text)}</pre><button class="btn sm ghost" id="dCopy">내용 복사</button></div>` : ''}
     <div class="acts"><button class="btn ghost" id="dMine">내 접수 보기</button><button class="btn" id="dHome">처음으로</button></div>`;
+  const cp = $('#dCopy'); if (cp) cp.onclick = async () => {
+    try { await navigator.clipboard.writeText(st.text); }
+    catch(e){ const r = document.createRange(); r.selectNodeContents($('#dTxt')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); sel.removeAllRanges(); }
+    toast('복사했습니다.');
+  };
   $('#dMine').onclick = () => show({ v: 'bobMine' });
   $('#dHome').onclick = () => go('bob');
 }
@@ -1475,7 +1481,8 @@ const Mock = (function(){
         title: p.cat === 'building' ? p.bname : p.cat === 'smb' ? p.shop : p.target.charAt(0) + '*' + (p.target.length > 2 ? p.target.slice(-1) : '') + ' 고객', products: (p.products || []).join(', '),
         who: String(p.repName || u.name).charAt(0) + '*' + String(p.repName || u.name).slice(-1), dept: p.repDept || '', route: p.cat === 'building' ? '' : (p.route === 2 ? '②' : '①'), agency: p.agency || '', photos: (p.photos || []).length, status: '접수' });
       if (p.activityId) { const a = acts.find(x => x.id === p.activityId); if (a) a.bob = true; }
-      return ok({ track, label, sent: { telegram: false, push: 1 } });
+      const text = '[P&S] ' + label + ' 접수 ' + track + '\n' + (p.cat === 'building' ? '건물: ' + p.bname : p.cat === 'smb' ? '매장: ' + p.shop + ' · ' + p.products.join(', ') : '관심상품: ' + p.products.join(', ') + ' · 통신사 ' + (p.carrier || '모름')) + '\n보고: ' + (p.repName || u.name) + (p.repDept ? '(' + p.repDept + ')' : '') + (p.cat !== 'building' ? '\n' + (p.route === 2 ? '② ' + (p.agency || '') : '①') : '');
+      return ok({ track, label, text, sent: { telegram: false, push: 1 } });
     }
     if (action === 'bobMine') return ok({ items: bobs.filter(x => x.emp === u.emp) });
     if (action === 'bobRecent') { const by = { building: 0, mit: 0, smb: 0 }; bobs.forEach(x => by[x.cat]++); return ok({ month: bobs.length, byCat: by, items: bobs.slice(0, 15).map(x => ({ cat: x.cat, label: x.label, at: x.at, who: x.who, dept: x.dept, products: x.products })) }); }

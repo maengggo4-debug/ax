@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>경기남부 영업 AX</title>
 <script src="config.js"></script>
-<meta name="claude:search" content="모바일 영업 앱 미리보기. 영업기회 목록, 건물별 활동 기록과 공유, 주간·월간 영업 현황를 예시 데이터로 눌러볼 수 있습니다. 검정 헤더와 하단 탭의 휴대폰 화면 형태이며, @kt.com 메일 인증 로그인, 푸시 알림 설정 화면을 포함합니다.">
+<meta name="claude:search" content="모바일 영업 앱 미리보기. 영업기회 목록, 건물별 활동 기록과 공유, 주간·월간 대시보드를 예시 데이터로 눌러볼 수 있습니다. 검정 헤더와 하단 탭의 휴대폰 화면 형태이며, @kt.com 메일 인증 로그인, 푸시 알림 설정 화면을 포함합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* 디자인 기준: NVIDIA DESIGN.md (getdesign.md) — 검정 바탕 + NVIDIA 그린 강조, 2px 모서리, 헤어라인 구분선, 그림자·그라데이션 없음 */
@@ -126,6 +126,12 @@ nav.tabs button.on{color:var(--ink);border-top-color:var(--green)}
 .photo-prev{max-width:100%;border-radius:var(--r);margin-top:8px}
 .bobbox{border:1px solid #000;border-radius:var(--r);padding:12px;margin-top:12px;background:var(--soft)}
 
+/* 음성 입력 */
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;margin-top:4px;border:2px solid #000;border-radius:var(--r);background:#fff;font-weight:700;font-size:16px;cursor:pointer;color:#000}
+.mic .dot{width:14px;height:14px;border-radius:50%;background:var(--green)}
+.mic.on{background:#000;color:#fff}
+.mic.on .dot{background:var(--err);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
 /* 건물 찾기 */
 .pick2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r)}
 .pick2 button{border:0;background:#fff;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line)}
@@ -219,7 +225,7 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
   <div id="bootWait" class="hidden" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:rgba(255,255,255,.75);font-size:14px"><div class="spinner"></div>로그인 확인 중…</div>
   <section id="login">
     <div class="brand"><span class="mark"></span><h1>경기남부 영업 AX</h1></div>
-    <p class="lead">영업기회 · 활동 기록 · 영업 현황</p>
+    <p class="lead">영업기회 · 활동 기록 · 대시보드</p>
     <div class="lcard">
       <form id="fMail" autocomplete="on">
         <label for="email">회사 메일</label>
@@ -260,7 +266,7 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
     <nav class="tabs">
       <button data-tab="radar" class="on"><span class="ic">◎</span>영업기회</button>
       <button data-tab="act"><span class="ic">✎</span>활동</button>
-      <button data-tab="dash"><span class="ic">▤</span>현황</button>
+      <button data-tab="dash"><span class="ic">▤</span>대시보드</button>
       <button data-tab="me"><span class="ic">◉</span>내 정보</button>
     </nav>
   </section>
@@ -275,7 +281,7 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
  * ========================================================= */
 const CFG = window.AX_CONFIG || {};
 const LIVE = !!CFG.apiUrl;
-const S = { token: null, user: null, boot: null, tab: 'radar', radar: { seg: '', status: '', region: '', q: '' }, act: { sub: 'find', src: 'radar' }, dash: { period: 'lastWeek', region: '' }, form: null, opps: [] };
+const S = { token: null, user: null, boot: null, tab: 'radar', radar: { seg: '아파트', status: '', region: '', q: '', sort: 'hh', page: 1 }, act: { sub: 'find', src: 'radar' }, dash: { period: 'lastWeek', region: '' }, form: null, opps: [] };
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
@@ -372,32 +378,75 @@ function go(tab){
 }
 
 /* =========================================================
- * 1. 영업기회 레이더
+ * 1. 영업기회 (아파트 단지·소상공인·빌딩)
  * ========================================================= */
 const CITIES = [['', '전체'], ['평택', '평택시'], ['오산', '오산시'], ['화성', '화성시'], ['안성', '안성시']];
 function cityChips(id, cur){ return `<div class="chips" id="${id}">${CITIES.map(c => `<button class="chip ${cur===c[0]?'on':''}" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>`; }
 async function renderRadar(){
   const v = $('#v-radar'); const r = S.radar; const L = S.boot.lists;
+  const apt = r.seg === '아파트';
   v.innerHTML = `
     ${pushBanner()}
     <div class="h2">영업기회</div>
     ${cityChips('rCity', r.region)}
     <div class="chips mt8" id="rSeg">
-      <button class="chip ${!r.seg?'on':''}" data-v="">모든 유형</button>
-      ${L.segments.map(s => `<button class="chip ${r.seg===s?'on':''}" data-v="${esc(s)}">${esc(s)}</button>`).join('')}
+      ${L.segments.map(s => `<button class="chip ${r.seg===s?'on':''}" data-v="${esc(s)}">${s === '아파트' ? '아파트 단지' : esc(s)}</button>`).join('')}
     </div>
     <div class="toolbar mt12">
-      <input class="inp" id="rQ" placeholder="이름·주소 검색" value="${esc(r.q)}">
-      <select id="rSt" aria-label="상태"><option value="">모든 상태</option>${L.statuses.map(s => `<option ${r.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
+      <input class="inp" id="rQ" placeholder="${apt ? '단지명·동 이름 검색' : '이름·주소 검색'}" value="${esc(r.q)}">
+      ${apt ? `<select id="rSort" aria-label="정렬">${[['hh','세대수 많은 순'],['new','최근 입주 순'],['act','최근 활동 순'],['none','활동 없는 단지'],['name','이름 순']].map(o => `<option value="${o[0]}" ${r.sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`
+            : `<select id="rSt" aria-label="상태"><option value="">모든 상태</option>${L.statuses.map(s => `<option ${r.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select>`}
     </div>
     <div id="rSum"></div>
     <div id="rList"><div class="spinner"></div></div>`;
   bindPushBanner();
-  $$('#rCity .chip').forEach(b => b.onclick = () => { r.region = b.dataset.v; renderRadar(); });
-  $$('#rSeg .chip').forEach(b => b.onclick = () => { r.seg = b.dataset.v; renderRadar(); });
-  $('#rSt').onchange = e => { r.status = e.target.value; renderRadar(); };
-  let qh; $('#rQ').oninput = e => { clearTimeout(qh); qh = setTimeout(() => { r.q = e.target.value.trim(); loadRadarList(); }, 350); };
-  loadRadarList();
+  $$('#rCity .chip').forEach(b => b.onclick = () => { r.region = b.dataset.v; r.page = 1; renderRadar(); });
+  $$('#rSeg .chip').forEach(b => b.onclick = () => { r.seg = b.dataset.v; r.q = ''; r.page = 1; renderRadar(); });
+  if (apt) $('#rSort').onchange = e => { r.sort = e.target.value; r.page = 1; drawApts(); };
+  else $('#rSt').onchange = e => { r.status = e.target.value; renderRadar(); };
+  let qh; $('#rQ').oninput = e => { clearTimeout(qh); qh = setTimeout(() => { r.q = e.target.value.trim(); r.page = 1; apt ? drawApts() : loadRadarList(); }, 300); };
+  apt ? loadApts() : loadRadarList();
+}
+
+/* ---- 아파트 단지 (4개 시 전체 단지, 국토교통부 공동주택 정보) ---- */
+async function loadApts(){
+  const r = S.radar;
+  try { const d = await call('apts', { region: r.region }); S.apts = d.items; S.aptsUpdated = d.updated; drawApts(); }
+  catch(e){ $('#rList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function drawApts(){
+  const r = S.radar; const all = S.apts || [];
+  let list = all;
+  if (r.q) list = list.filter(a => (a.name + ' ' + a.dong + ' ' + a.addr + ' ' + (a.road || '')).includes(r.q));
+  if (r.sort === 'none') list = list.filter(a => !a.acts);
+  const by = { hh: (a,b) => b.hh - a.hh, new: (a,b) => (b.useDate || '').localeCompare(a.useDate || ''), act: (a,b) => (b.last || '').localeCompare(a.last || '') || b.hh - a.hh, none: (a,b) => b.hh - a.hh, name: (a,b) => a.name.localeCompare(b.name, 'ko') }[r.sort] || ((a,b) => b.hh - a.hh);
+  list = list.slice().sort(by);
+  const hh = all.reduce((n,a) => n + a.hh, 0); const visited = all.filter(a => a.acts).length;
+  $('#rSum').innerHTML = `<div class="sumrow"><div><b>${all.length.toLocaleString()}</b><span>단지</span></div><div><b>${hh >= 10000 ? (hh/10000).toFixed(1) + '만' : hh.toLocaleString()}</b><span>세대</span></div><div><b>${visited}</b><span>활동한 단지</span></div><div><b>${all.length - visited}</b><span>활동 없음</span></div></div>`;
+  if (!all.length) { $('#rList').innerHTML = `<div class="empty">아직 단지 목록이 없습니다.<br><span class="muted">관리자가 시트 메뉴 "AX 앱 › 아파트 단지 지금 갱신"을 실행하면 4개 시 단지가 모두 들어옵니다.</span></div>`; return; }
+  const shown = list.slice(0, r.page * 30);
+  $('#rList').innerHTML = (shown.length ? shown.map(aptCard).join('') : '<div class="empty">조건에 맞는 단지가 없습니다.</div>')
+    + (list.length > shown.length ? `<button class="btn ghost mt8" id="rMore">더 보기 (${list.length - shown.length}개 남음)</button>` : '')
+    + (S.aptsUpdated ? `<div class="muted mt12" style="text-align:center">단지 정보: 국토교통부 공동주택 정보 · ${esc(S.aptsUpdated)} 갱신</div>` : '');
+  $$('#rList .apt').forEach(c => c.onclick = () => { const a = (S.apts || []).find(x => x.code === c.dataset.code); if (a) openPlace(aptToPlace(a)); });
+  if ($('#rMore')) $('#rMore').onclick = () => { r.page++; drawApts(); };
+}
+function aptToPlace(a){ return { id: 'A' + a.code, src: 'apt', name: a.name, addr: a.addr, road: a.road, lat: a.lat, lng: a.lng, seg: '아파트', region: a.region, category: '아파트 ' + (a.hh || '') + '세대', saved: false, apt: a }; }
+function aptCard(a){
+  const yr = a.useDate ? a.useDate.slice(0, 4) + '년' : '';
+  const facts = [a.hh ? a.hh.toLocaleString() + '세대' : '', a.dongCnt ? a.dongCnt + '개 동' : '', yr ? yr + ' 입주' : ''].filter(Boolean).join(' · ');
+  return `<button class="card deco apt plink" data-code="${esc(a.code)}" style="width:100%;text-align:left">
+    <div class="top" style="display:flex;justify-content:space-between;gap:12px">
+      <div>
+        <span class="pill">${esc(a.region)}시</span> ${a.acts ? `<span class="pill st-신규">활동 ${a.acts}회</span>` : ''}
+        <div class="name" style="font-weight:700;font-size:17px;margin:8px 0 2px;color:var(--ink)">${esc(a.name)}</div>
+        <div class="sub">${esc(a.road || a.addr || a.dong)}</div>
+        <div class="muted">${esc(facts)}${a.builder ? ' · ' + esc(a.builder) : ''}</div>
+      </div>
+      <div class="score" style="font-size:22px">${a.hh ? a.hh.toLocaleString() : '-'}<small>세대</small></div>
+    </div>
+    ${a.last ? `<div class="reason" style="font-size:13px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px"><b>최근 활동</b> ${esc(md(a.last))} ${esc(a.lastType || '')}${a.lastResult ? ' · ' + esc(a.lastResult) : ''}</div>` : ''}
+  </button>`;
 }
 async function loadRadarList(){
   const r = S.radar;
@@ -440,7 +489,7 @@ function bindOppCards(){
 }
 
 /* =========================================================
- * 2. 말로 입력하는 BOB — 활동 기록·공유
+ * 2. 활동 기록 (음성 입력)·공유
  * ========================================================= */
 function startForm(pre){
   S.form = Object.assign({ text: '', seg: '', type: '', result: '', date: today(), next: '', memo: '', photo: '', touched: {}, auto: {} }, pre || {});
@@ -537,16 +586,21 @@ async function renderPlace(){
   const v = $('#v-act'); const x = S.place;
   v.innerHTML = `<button class="back" id="pBack">‹ 건물 찾기</button>
     <div class="card deco phead">
-      <div><span class="seg ${esc(x.seg || '미분류')}">${esc(x.seg || '미분류')}</span> <span class="muted">${esc(x.src === 'radar' ? '영업기회' : x.src === 'kakao' ? '지도 검색' : x.src === 'manual' ? '직접 입력' : '')}</span></div>
+      <div><span class="seg ${esc(x.seg || '미분류')}">${esc(x.seg || '미분류')}</span> <span class="muted">${esc(x.src === 'radar' ? '영업기회' : x.src === 'apt' ? '아파트 단지' : x.src === 'kakao' ? '지도 검색' : x.src === 'manual' ? '직접 입력' : '')}</span></div>
       <div class="pname">${esc(x.name)}</div>
       <div class="sub">${esc(x.road || x.addr || '')}</div>
+      <div id="pApt">${x.apt ? aptInfo(x.apt) : ''}</div>
       <div id="pOpp"></div>
       <div id="pMap" class="map small hidden"></div>
     </div>
     <div class="card"><div class="h3 flush">활동 기록</div>
-      <label class="sub" for="voice">메모 (음성 입력 가능)</label>
-      <textarea id="voice" class="voice mt8" placeholder="예) 관리소장 면담, 인터넷 약정 3월 만료라 2월에 재방문하기로 함">${esc(S.form.text)}</textarea>
-      <div class="hint">키보드의 마이크 버튼을 누르고 말하면 아래 칸이 자동으로 채워집니다. 고객 휴대폰 번호는 남기지 마세요.</div>
+      <button id="btnMic" class="mic" type="button"><span class="dot"></span><span id="micTxt">눌러서 말하기</span></button>
+      <div class="hint" id="micHint">말하면 유형·활동·결과·다음 액션일과 메모 요약이 자동으로 채워집니다. 직접 써도 됩니다.</div>
+      <label class="sub mt12" for="voice" style="display:block">받아쓴 내용</label>
+      <textarea id="voice" class="voice mt8" placeholder="예) 관리소장 면담했고 인터넷 약정이 3월 만료라서 2월 10일에 재방문하기로 함">${esc(S.form.text)}</textarea>
+      <div class="field"><label for="fMemo">메모 요약${S.form.auto.memo && !S.form.touched.memo ? '<span class="auto">자동</span>' : ''}</label>
+        <textarea id="fMemo" class="voice" style="min-height:64px" placeholder="공유될 메모 (자동 요약 후 고칠 수 있음)">${esc(S.form.memo)}</textarea></div>
+      <div class="hint">고객 휴대폰 번호는 남기지 마세요.</div>
       <div id="fFields"></div>
       <button id="btnSave" class="btn red mt16">이 건물에 기록하고 공유</button>
       <div id="afterSave"></div>
@@ -554,7 +608,9 @@ async function renderPlace(){
     <div class="h3">이 건물 활동 이력</div><div id="pHist"><div class="spinner"></div></div>`;
   $('#pBack').onclick = () => { S.place = null; renderAct(); };
   let ph;
-  $('#voice').oninput = e => { S.form.text = e.target.value; S.form.memo = S.form.text; clearTimeout(ph); ph = setTimeout(() => { applyParse(); drawFields(); }, 400); };
+  $('#voice').oninput = e => { S.form.text = e.target.value; clearTimeout(ph); ph = setTimeout(() => { applyParse(); refreshMemo(); drawFields(); }, 400); };
+  $('#fMemo').oninput = e => { S.form.memo = e.target.value; S.form.touched.memo = true; };
+  Mic.bind();
   $('#btnSave').onclick = saveActivity;
   drawFields();
   KMap.show($('#pMap'), [x]);
@@ -565,6 +621,7 @@ async function loadPlaceHistory(){
   if (!x.id || (!x.saved && x.src === 'kakao')) { $('#pHist').innerHTML = '<div class="empty sm">아직 이 건물에 기록된 활동이 없습니다. 첫 기록을 남겨보세요.</div>'; return; }
   try {
     const d = await call('placeDetail', { id: x.id });
+    if (d.apt) { x.apt = d.apt; $('#pApt').innerHTML = aptInfo(d.apt); }
     if (d.opp) $('#pOpp').innerHTML = `<div class="oppbox"><b>영업기회</b> ${esc(d.opp.signal)} · ${esc(d.opp.status)} · ${esc(d.opp.score)}점<div class="muted">${esc(d.opp.reason || '')}</div></div>`;
     $('#pHist').innerHTML = d.acts.length ? '<div class="timeline">' + d.acts.map(a => `<div class="tl">
         <div class="tl-dot ${a.result==='긍정'?'ok':a.result==='거절'?'bad':''}"></div>
@@ -615,10 +672,63 @@ function findNextDate(t){
   if (!pick) pick = cands.filter(c => c.d >= addDays(now,-1)).sort((a,b) => a.d - b.d)[0] || cands[0];
   return ymd(pick.d);
 }
+function aptInfo(a){
+  const rows = [['세대수', a.hh ? a.hh.toLocaleString() + '세대' : ''], ['동 수', a.dongCnt ? a.dongCnt + '개 동' : ''], ['사용승인', a.useDate || ''],
+    ['시공사', a.builder || ''], ['관리방식', a.mgr || ''], ['난방', a.heat || ''], ['분양형태', a.sale || ''], ['복도', a.hall || ''], ['관리사무소', a.tel || '']].filter(r => r[1]);
+  if (!rows.length) return '<div class="muted mt8">상세 정보는 다음 갱신 때 채워집니다.</div>';
+  return `<div class="oppbox"><div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px">${rows.map(r => `<span class="muted" style="font-size:13px">${r[0]}</span><span>${r[0] === '관리사무소' ? `<a href="tel:${esc(r[1])}" style="color:var(--link)">${esc(r[1])}</a>` : esc(r[1])}</span>`).join('')}</div></div>`;
+}
+/* 받아쓴 말 → 짧은 메모 (기기 안에서 처리, 서버·외부 AI로 보내지 않음) */
+function summarizeNote(t){
+  if (!t) return '';
+  let x = ' ' + t.replace(/\s+/g, ' ') + ' ';
+  x = x.replace(/\s(어+|음+|아+|저기요?|그+|뭐+|이제|그러니까|그래서|약간|일단|아무튼|좀|막|진짜|되게|사실)(?=[\s,.])/g, ' ');
+  const parts = x.split(/[.!?\n]|,|(?<=했고|하고|인데|는데|해서|했는데|었고|였고)\s/).map(p => p.trim()).filter(p => p.length > 1);
+  const tidy = p => p.replace(/(하셨어요|하셨습니다|하셨고|하더라고요|하더라구요|했대요|한대요)$/, '함').replace(/(했|하였)습니다$|했어요$|했구요$|했고요$|했고$|했는데$/, '함').replace(/(합니다|해요|하고)$/, '함').replace(/(입니다|이에요|예요|이고|인데|는데)$/, '').replace(/(했음|하였음)$/, '함').replace(/\s+/g, ' ').trim();
+  const seen = new Set(); const out = [];
+  parts.map(tidy).forEach(p => { const k = p.replace(/\s/g, ''); if (p && !seen.has(k)) { seen.add(k); out.push(p); } });
+  let m = out.join(' / ');
+  if (m.length > 160) m = m.slice(0, 157) + '…';
+  return m;
+}
+function refreshMemo(){
+  const f = S.form; if (f.touched.memo) return;
+  f.memo = summarizeNote(f.text); f.auto.memo = !!f.memo;
+  const el = $('#fMemo'); if (el && document.activeElement !== el) el.value = f.memo;
+}
+const Mic = {
+  rec: null, on: false, base: '',
+  supported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
+  bind(){
+    const b = $('#btnMic'); if (!b) return;
+    if (!this.supported()) { b.classList.add('hidden'); $('#micHint').textContent = '이 브라우저는 앱 안 음성 인식을 지원하지 않습니다. 키보드의 마이크 버튼으로 말하면 똑같이 자동 입력됩니다.'; return; }
+    b.onclick = () => this.on ? this.stop() : this.start();
+    this.paint();
+  },
+  paint(){ const b = $('#btnMic'); if (!b) return; b.classList.toggle('on', this.on); $('#micTxt').textContent = this.on ? '듣는 중… 다 말했으면 누르세요' : '눌러서 말하기'; },
+  start(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const r = new SR(); this.rec = r; r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true;
+    this.base = S.form.text ? S.form.text.trim() + ' ' : '';
+    let finals = '';
+    r.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finals += t + ' '; else interim += t; }
+      S.form.text = (this.base + finals + interim).trim();
+      const v = $('#voice'); if (v) v.value = S.form.text;
+      applyParse(); refreshMemo(); drawFields();
+    };
+    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('마이크 권한을 허용해 주세요.'); else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('음성 인식 오류: ' + e.error); };
+    r.onend = () => { this.on = false; this.paint(); S.form.text = (this.base + finals).trim() || S.form.text; const v = $('#voice'); if (v) v.value = S.form.text; applyParse(); refreshMemo(); drawFields(); };
+    try { r.start(); this.on = true; this.paint(); } catch(e){ toast('음성 인식을 시작할 수 없습니다.'); }
+  },
+  stop(){ try { this.rec && this.rec.stop(); } catch(e){} }
+};
 function applyParse(){
   const f = S.form; const p = parseNote(f.text);
   ['seg','type','result','target','next'].forEach(k => {
     if (f.touched[k]) return;
+    if (k === 'seg' && S.place && S.place.seg) return; // 건물 유형을 이미 알면(아파트 단지 등) 말로 바꾸지 않음
     if (p[k]) { f[k] = p[k]; f.auto[k] = true; } else if (f.auto[k]) { f[k] = ''; f.auto[k] = false; }
   });
 }
@@ -657,13 +767,13 @@ async function saveActivity(){
   const b = $('#btnSave'); b.disabled = true;
   try {
     const place = { id: x.id, name: x.name, addr: x.addr, road: x.road, lat: x.lat, lng: x.lng, category: x.category, seg: f.seg };
-    const r = await call('saveActivity', { seg: f.seg, type: f.type, result: f.result, target: x.name, date: f.date, next: f.next, memo: f.memo || f.text, oppId: x.oppId || '', photo: f.photo, place });
+    const r = await call('saveActivity', { seg: f.seg, type: f.type, result: f.result, target: x.name, date: f.date, next: f.next, memo: (f.memo || summarizeNote(f.text) || f.text), oppId: x.oppId || '', photo: f.photo, place });
     const showBob = f.type === '전환' || f.result === '긍정';
     toast('저장했습니다. 활동 공유에 올라갔어요.');
     if (r.placeId) { x.id = r.placeId; x.saved = true; }
     S.opps = [];
     startForm({ seg: f.seg }); S.form.auto.seg = true;
-    $('#voice').value = ''; drawFields(); loadPlaceHistory();
+    $('#voice').value = ''; $('#fMemo').value = ''; drawFields(); loadPlaceHistory();
     if (showBob) {
       $('#afterSave').innerHTML = `<div class="bobbox"><b>BOB에 접수할까요?</b><div class="sub mt8">고객 연락처는 BOB에서 동의 절차와 함께 입력합니다.</div><button class="btn sm red mt8" id="btnBob">BOB 접수하기</button></div>`;
       $('#btnBob').onclick = async () => {
@@ -729,7 +839,7 @@ async function renderFeed(){
 }
 
 /* =========================================================
- * 3. 영업 현황
+ * 3. 대시보드
  * ========================================================= */
 const PERIODS = { lastWeek: '지난주', thisWeek: '이번 주', lastMonth: '지난달', thisMonth: '이번 달' };
 function periodRange(key){
@@ -756,7 +866,7 @@ function metrics(D, s, e, filter){
 function delta(cur, prev, unit){ const d = cur - prev; if (d === 0) return '<span class="d flat">직전과 같음</span>'; return `<span class="d ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d)}${unit||'건'} <i>직전 ${prev}</i></span>`; }
 async function renderDash(){
   const v = $('#v-dash'); const st = S.dash; const role = S.user.role;
-  v.innerHTML = `<div class="h2">영업 현황</div>
+  v.innerHTML = `<div class="h2">대시보드</div>
     ${cityChips('dCity', st.region)}
     <div class="chips mt8" id="dPer">${Object.keys(PERIODS).map(k => `<button class="chip ${st.period===k?'on':''}" data-v="${k}">${PERIODS[k]}</button>`).join('')}</div>
     <div id="dBody" class="mt12"><div class="spinner"></div></div>`;
@@ -795,6 +905,9 @@ function drawDash(D){
     <div class="tiles">
       ${[['방문한 건물', cur.pl, prev.pl], ['새 영업기회', cur.n, prev.n], ['접촉', cur.c, prev.c], ['제안', cur.p, prev.p], ['BOB 접수', cur.l, prev.l], ['7일 넘게 그대로', stale.length, null]].map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div>${t[2] !== null ? delta(t[1], t[2]) : '<span class="d flat">지금 기준</span>'}</div>`).join('')}
     </div>
+    ${D.aptTotal ? (() => { const all = new Set(D.acts.filter(a => String(a.placeId).charAt(0) === 'A').map(a => a.placeId)).size; const pct = Math.round(all / D.aptTotal * 100);
+      return `<div class="card"><b>아파트 단지 활동률</b> <span class="muted">최근 120일</span>
+        <div class="kpi-hero mt8"><div><div class="v" style="font-size:36px">${pct}%</div></div><div><div class="bar2"><span class="r" style="width:${pct}%"></span></div><div class="legend"><span>활동한 단지 ${all}</span><span>전체 ${D.aptTotal.toLocaleString()}개 단지</span></div></div></div></div>`; })() : ''}
     <div class="card"><b>유형별 활동</b> <span class="muted">활동 건수와 새 영업기회</span>
       ${segM.map(x => `<div class="segrow"><span class="seg ${esc(x.s)}">${esc(x.s)}</span>
         <div class="segbars"><div class="br"><span class="bar r" style="width:${x.m.ar/maxSeg*70}%"></span><span class="bar d" style="width:${x.m.ad/maxSeg*70}%"></span><i>활동 ${x.m.ar + x.m.ad}</i></div>
@@ -845,7 +958,7 @@ function renderMe(){
   $('#v-me').innerHTML = `<div class="h2">내 정보</div>
     <div class="card"><div style="font-size:18px;font-weight:800">${esc(u.name)}</div><div class="sub">${esc(u.dept)} · ${esc(u.role)} · 사번 ${esc(u.emp)}</div>${u.email ? `<div class="muted">${esc(u.email)}</div>` : ''}${u.region ? `<div class="muted">담당 권역 ${esc(u.region)}</div>` : ''}</div>
     <div class="card"><b>푸시 알림</b> <span class="pill">${esc(st.label)}</span>
-      <div class="sub mt8">매일 아침 새 영업기회, 내일 할 일, 월요일 주간 요약이 이 휴대폰으로 옵니다.</div>
+      <div class="sub mt8">매일 아침 새 영업기회, 내일 할 일, 월요일 주간 대시보드가 이 휴대폰으로 옵니다.</div>
       ${st.hint ? `<div class="muted mt8">${esc(st.hint)}</div>` : ''}
       <div class="acts">${st.can ? '<button class="btn sm red" id="btnPushOn">알림 켜기</button>' : ''}${st.on ? '<button class="btn sm ghost" id="btnPushTest">테스트 알림 받기</button>' : ''}</div>
     </div>
@@ -957,6 +1070,18 @@ const Mock = (function(){
   const regions = ['화성','화성','화성','오산','평택','평택','안성'];
   const dong = { '화성':['동탄','봉담','향남'], '오산':['세교','원동'], '평택':['고덕','소사벌','비전'], '안성':['공도','당왕'] };
   const now = Date.now(); const day = 864e5;
+  const mapts = (() => {
+    const nm = ['푸른숲','호수공원','센트럴','리버뷰','한빛','숲속','메트로','파크뷰','e편한세상','자이','푸르지오','더샵','힐스테이트','롯데캐슬','래미안','두산위브'];
+    const dongs = { 평택: ['고덕동','비전동','소사동','용이동','세교동'], 오산: ['원동','부산동','오산동','세교동'], 화성: ['영천동','청계동','반송동','봉담읍','향남읍','병점동'], 안성: ['공도읍','석정동','당왕동','아양동'] };
+    const out = []; let n = 0;
+    Object.keys(dongs).forEach(rg => { const cnt = { 평택: 28, 오산: 14, 화성: 36, 안성: 12 }[rg];
+      for (let i = 0; i < cnt; i++) { const d = dongs[rg][i % dongs[rg].length]; const y = 1995 + Math.floor(rnd() * 31); n++;
+        out.push({ code: 'A' + (10000000 + n), name: d.replace(/[동읍]$/, '') + ' ' + nm[(i * 7 + n) % nm.length] + (i % 3 ? ' ' + (1 + i % 5) + '단지' : ''), region: rg, dong: d,
+          addr: '경기도 ' + rg + '시 ' + d + ' ' + (100 + Math.floor(rnd() * 900)), road: '경기도 ' + rg + '시 ' + d.replace(/[동읍]$/, '') + '로 ' + (10 + Math.floor(rnd() * 300)),
+          hh: 150 + Math.floor(rnd() * 1800), dongCnt: 2 + Math.floor(rnd() * 18), useDate: y + '-0' + (1 + Math.floor(rnd() * 9)) + '-15', builder: ['현대건설','GS건설','대우건설','삼성물산','DL이앤씨','포스코이앤씨'][n % 6],
+          mgr: n % 4 ? '위탁관리' : '자치관리', heat: n % 3 ? '개별난방' : '지역난방', sale: n % 5 ? '분양' : '임대', hall: n % 2 ? '계단식' : '혼합식', tel: '031-6' + String(100 + n).slice(-3) + '-' + String(1000 + n * 7).slice(-4), lat: '', lng: '' }); } });
+    return out;
+  })();
   const mplaces = [
     ['K9001','동탄 테크노 지식산업센터','경기 화성시 영천동 280','경기 화성시 동탄첨단산업1로 27',37.2215,127.0945,'부동산 > 빌딩','빌딩'],
     ['K9002','동탄역 롯데캐슬 오피스텔','경기 화성시 오산동 970','경기 화성시 동탄역로 160',37.2009,127.0985,'부동산 > 오피스텔','빌딩'],
@@ -996,9 +1121,10 @@ const Mock = (function(){
     const u = pickR(users.filter(x => x.role === '담당자')); const mine = opps.filter(o => o.owner === u.emp);
     const o = rnd() < .7 && mine.length ? pickR(mine) : null; const type = pickR(['방문','방문','전화','제안','관리','전환']);
     const t = now - Math.floor(rnd() * 60) * day - Math.floor(rnd()*9)*3600e3;
-    const mp = o ? null : pickR(mplaces);
+    const ap = !o && rnd() < .5 ? pickR(mapts) : null;
+    const mp = o ? null : ap ? { seg: '아파트', name: ap.name, id: ap.code } : pickR(mplaces);
     acts.push({ id: 'A' + (5000 + i), at: iso(t), date: new Date(t).toISOString().slice(0,10), emp: u.emp, name: u.name, dept: u.dept, seg: o ? o.seg : mp.seg,
-      oppId: o ? o.id : '', target: o ? o.name : mp.name, placeId: o ? 'O' + o.id : mp.id, src: o ? 'radar' : 'direct', type, result: pickR(['긍정','보류','정보수집','긍정','거절']), next: rnd() < .4 ? new Date(t + (3 + Math.floor(rnd()*20))*day).toISOString().slice(0,10) : '',
+      oppId: o ? o.id : '', target: o ? o.name : mp.name, placeId: o ? 'O' + o.id : mp.id, src: o || ap ? 'radar' : 'direct', type, result: pickR(['긍정','보류','정보수집','긍정','거절']), next: rnd() < .4 ? new Date(t + (3 + Math.floor(rnd()*20))*day).toISOString().slice(0,10) : '',
       memo: pickR(memos[type]), hasPhoto: false, bob: type === '전환' && rnd() < .7 });
   }
   acts.slice(0, 40).forEach((a, i) => { if (i % 3 === 0) reacts.push({ id: a.id, emp: '92000001', name: '정부서', kind: '공감' }); if (i % 7 === 0) reacts.push({ id: a.id, emp: '91000002', name: '이동탄', kind: '댓글', text: '좋은 정보 감사합니다. 저도 비슷한 단지 있어요.' }); });
@@ -1033,13 +1159,15 @@ const Mock = (function(){
     if (action === 'myPlaces') { const by = {}; acts.filter(a => a.emp === u.emp && a.placeId).forEach(a => { const x = by[a.placeId] = by[a.placeId] || { n: 0, last: '', a }; x.n++; if (a.at > x.last) { x.last = a.at; x.a = a; } });
       return ok(Object.keys(by).map(id => { const mp = mplaces.find(m => m.id === id); const o = id.charAt(0) === 'O' ? opps.find(x => 'O' + x.id === id) : null; const b = by[id];
         return Object.assign({ id, src: mp ? 'kakao' : o ? 'radar' : 'manual', name: b.a.target, addr: mp ? mp.addr : o ? o.addr : '', road: mp ? mp.road : '', lat: mp ? mp.lat : '', lng: mp ? mp.lng : '', seg: b.a.seg, oppId: o ? o.id : '', saved: true }, { acts: b.n, last: b.last, lastType: b.a.type }); }).sort((a,b) => b.last < a.last ? -1 : 1)); }
-    if (action === 'placeDetail') { const id = String(p.id); const o = id.charAt(0) === 'O' ? opps.find(x => 'O' + x.id === id) : null; const mp = mplaces.find(m => m.id === id);
+    if (action === 'apts') { const st = {}; acts.forEach(a => { if (String(a.placeId).charAt(0) !== 'A') return; const x = st[a.placeId] = st[a.placeId] || { n: 0, last: '' }; x.n++; if (a.date >= x.last) { x.last = a.date; x.lastType = a.type; x.lastResult = a.result; } });
+      return ok({ items: mapts.filter(a => !p.region || a.region === p.region).map(a => { const o = Object.assign({}, a, { code: a.code.slice(1) }); const x = st['A' + o.code]; if (x) { o.acts = x.n; o.last = x.last; o.lastType = x.lastType; o.lastResult = x.lastResult; } return o; }), updated: today() }); }
+    if (action === 'placeDetail') { const id = String(p.id); const ma = id.charAt(0) === 'A' ? mapts.find(a => a.code === id) : null; const o = id.charAt(0) === 'O' ? opps.find(x => 'O' + x.id === id) : null; const mp = mplaces.find(m => m.id === id);
       const list = acts.filter(a => a.placeId === id && seeAct(u, a)).sort((a,b) => b.at < a.at ? -1 : 1).map(a => ({ id: a.id, at: a.at, date: a.date, name: a.name, type: a.type, result: a.result, next: a.next, memo: a.memo, bob: a.bob }));
-      return ok({ place: mp || (o ? { id, name: o.name, addr: o.addr, seg: o.seg } : { id }), opp: o ? { id: o.id, status: o.status, score: o.score, reason: o.reason, signal: o.signal } : null, acts: list }); }
+      return ok({ apt: ma ? Object.assign({}, ma, { code: ma.code.slice(1) }) : null, place: mp || (o ? { id, name: o.name, addr: o.addr, seg: o.seg } : { id }), opp: o ? { id: o.id, status: o.status, score: o.score, reason: o.reason, signal: o.signal } : null, acts: list }); }
     if (action === 'saveActivity') { if (/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/.test(p.memo || '')) return fail('메모에 휴대폰 번호는 남기지 마세요. 연락처는 BOB 접수 때 동의를 받아 입력합니다.');
       const o = p.oppId ? opps.find(x => x.id === p.oppId) : null; if (o && !canEdit(u,o)) return fail('권한이 없습니다.');
       const pl = p.place || {}; const pid = pl.id || (o ? 'O' + o.id : 'M' + Date.now()); if (pl.id && pl.id.charAt(0) === 'K' && !mplaces.some(m => m.id === pl.id)) mplaces.push(Object.assign({}, pl, { src: 'kakao', saved: true }));
-      const a = { id: 'A' + Date.now(), at: new Date().toISOString(), date: p.date || today(), emp: u.emp, name: u.name, dept: u.dept, seg: p.seg, oppId: o ? o.id : '', placeId: pid, src: o ? 'radar' : 'direct', target: p.target || pl.name || (o ? o.name : ''), type: p.type, result: p.result || '', next: p.next || '', memo: p.memo || '', hasPhoto: !!p.photo, photo: p.photo || '', bob: false };
+      const a = { id: 'A' + Date.now(), at: new Date().toISOString(), date: p.date || today(), emp: u.emp, name: u.name, dept: u.dept, seg: p.seg, oppId: o ? o.id : '', placeId: pid, src: (o || String(pid).charAt(0) === 'A') ? 'radar' : 'direct', target: p.target || pl.name || (o ? o.name : ''), type: p.type, result: p.result || '', next: p.next || '', memo: p.memo || '', hasPhoto: !!p.photo, photo: p.photo || '', bob: false };
       acts.unshift(a);
       if (o) { const to = { '방문':'접촉완료','전화':'접촉완료','관리':'접촉완료','제안':'제안','전환':'리드전환' }[p.type]; if ((rank[to]||0) > (rank[o.status] === undefined ? -1 : rank[o.status])) setStatus(o, to); if (p.result === '거절' && o.status !== '리드전환') setStatus(o, '보류'); }
       return ok({ id: a.id, placeId: pid }); }
@@ -1052,10 +1180,10 @@ const Mock = (function(){
     if (action === 'markBob') { const a = acts.find(x => x.id === p.activityId); if (!a || a.emp !== u.emp) return fail('본인 활동만 전환할 수 있습니다.'); a.bob = true; const o = opps.find(x => x.id === a.oppId); if (o) setStatus(o, '리드전환'); return ok({ bobUrl: '', prefill: [a.seg, a.target, a.memo].filter(Boolean).join(' / ') }); }
     if (action === 'dashData') { const rg = p.region || '';
       const oppR = {}; opps.forEach(o => oppR[o.id] = o.region);
-      const plR = id => { if (!id) return ''; if (id.charAt(0) === 'O') return oppR[id.slice(1)]; const m = mplaces.find(x => x.id === id); return m ? m.region : ''; };
+      const plR = id => { if (!id) return ''; if (id.charAt(0) === 'O') return oppR[id.slice(1)]; if (id.charAt(0) === 'A') { const ap = mapts.find(x => x.code === id); return ap ? ap.region : ''; } const m = mplaces.find(x => x.id === id); return m ? m.region : ''; };
       const os = opps.filter(o => !rg || o.region === rg); const ids = new Set(os.map(o => o.id));
       const as = acts.filter(a => !rg || plR(a.placeId) === rg); const uu = {}; as.forEach(a => { const x = userOf(a.emp); if (x) uu[a.emp] = { name: x.name, dept: x.dept }; });
-      return ok({ scope: rg || 'all', staleDays: 7, opps: os, hist: hist.filter(h => ids.has(h.id)), acts: as, users: uu, aiComment: '' }); }
+      return ok({ scope: rg || 'all', staleDays: 7, aptTotal: mapts.filter(a => !rg || a.region === rg).length, opps: os, hist: hist.filter(h => ids.has(h.id)), acts: as, users: uu, aiComment: '' }); }
     return fail('알 수 없는 요청');
   } };
 })();

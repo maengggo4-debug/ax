@@ -1,0 +1,17 @@
+{
+  "name": "경기남부 영업 AX",
+  "short_name": "영업 AX",
+  "description": "영업기회 레이더 · 활동 기록 · AI 지사 참모",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1F4B",
+  "theme_color": "#0B1F4B",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

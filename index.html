@@ -64,6 +64,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* 앱 셸 */
 header.top{position:sticky;top:0;z-index:20;background:var(--black);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.top{transition:transform .22s ease}header.top.hide{transform:translateY(-100%)}
 header.top .t{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
 header.top .t::before{content:"";width:10px;height:10px;background:var(--green);display:inline-block}
 header.top .u{font-size:12px;color:rgba(255,255,255,.7);text-align:right;line-height:1.35}
@@ -426,6 +427,18 @@ async function enterApp(){
  * 탭
  * ========================================================= */
 $$('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+/* 상단 제목: 아래로 스크롤하면 숨기고, 위로 올리면 다시 보임 */
+(function(){
+  let lastY = window.scrollY, ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const y = Math.max(0, window.scrollY), h = document.querySelector('header.top');
+      if (h) { if (y > lastY + 6 && y > 64) h.classList.add('hide'); else if (y < lastY - 6 || y < 64) h.classList.remove('hide'); }
+      lastY = y; ticking = false;
+    });
+  }, { passive: true });
+})();
 
 /* ---------- 화면 이동 + 휴대폰 뒤로 가기 ----------
  * 탭·건물 화면·검색 화면·팝업을 열 때마다 기록을 남기고, 뒤로 가기를 누르면 바로 전 화면으로 돌아감.
@@ -457,7 +470,7 @@ function show(st, fromPop){
   const view = st.v === 'tab' ? st.tab : 'sub';
   ['radar','act','bob','dash','me','sub'].forEach(t => $('#v-' + t).classList.toggle('hidden', t !== view));
   if (st.v === 'tab') { S.tab = st.tab; $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === st.tab)); }
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); const hd = $('header.top'); if (hd) hd.classList.remove('hide');
   if (st.v === 'tab') ({ radar: renderRadar, act: renderAct, bob: renderBob, dash: renderDash, me: renderMe })[st.tab]();
   else if (st.v === 'place') { S.place = st.place; if (!S.form || S.form.placeId !== st.place.id || !st.keepForm) startForm(st.edit); renderPlace(); }
   else if (st.v === 'search') renderSearch();
@@ -936,8 +949,8 @@ async function saveActivity(){
     $('#voice').value = ''; $('#fMemo').value = ''; drawFields(); AI.paint(); loadPlaceHistory();
     if (showBob) {
       const addr = x.road || x.addr || '';
-      const pre = { smb: { shop: x.name, addr, placeId: x.id, activityId: r.id }, building: { bname: x.name, addr, activityId: r.id }, mit: { activityId: r.id } };
-      const order = x.seg === '소상공인' ? ['smb', 'mit'] : ['mit', 'building'];
+      const pre = { smb: { shop: x.name, addr, placeId: x.id, activityId: r.id }, mit: { activityId: r.id } };
+      const order = x.seg === '소상공인' ? ['smb', 'mit'] : ['mit'];
       $('#afterSave').innerHTML = `<div class="bobbox"><b>P&amp;S(BOB)로 접수할까요?</b><div class="sub mt8">고객 연락처는 접수 화면에서 동의 확인과 함께 입력합니다.</div>
         <div class="acts">${order.map((k, i) => `<button class="btn sm ${i ? 'ghost' : ''}" data-bob="${k}">${BOBC[k].label}</button>`).join('')}</div></div>`;
       $$('#afterSave [data-bob]').forEach(btn => btn.onclick = () => { const k = btn.dataset.bob; S.bob = null; show({ v: 'bobForm', cat: k, key: r.id, prefill: pre[k] }); });
@@ -950,7 +963,6 @@ async function saveActivity(){
  * 영업기회 P&S (BOB) — 빌딩 제보 · 모바일/인터넷/TV · 소상공인 접수
  * ========================================================= */
 const BOBC = {
-  building: { k: 'building', icon: 'BLD', label: '빌딩영업 현장 제보', desc: '현장에서 본 건물을 사진과 함께 제보' },
   mit: { k: 'mit', icon: 'MIT', label: '모바일·인터넷·TV', desc: '지인·고객의 통신 상품 관심 연결' },
   smb: { k: 'smb', icon: 'SMB', label: '소상공인', desc: '매장 하이오더·POS·인터넷 등 연결' }
 };
@@ -1019,7 +1031,11 @@ function renderBobForm(st){
     ${photos(false)}
     <div class="field">${lab('메모', 0)}<textarea id="bMm" class="voice" data-k="memo" rows="3" placeholder="방문 가능 시간, 현재 쓰는 장비 등">${esc(f.memo || '')}</textarea></div>
     ${rep('추천자')}${deal}`;
-  v.innerHTML = `<button class="back" id="bfBack">‹ 뒤로</button><div class="h2">${c.label}</div>${body}
+  const voice = `<div class="card"><button id="bMic" class="mic" type="button"><span class="dot"></span><span id="bMicTxt">눌러서 말로 접수하기</span></button>
+      <div class="hint" id="bMicHint">예) "홍길동 고객님 010-1234-5678, 지금 SKT 쓰는데 모바일이랑 인터넷 바꾸고 싶대요. 저녁에 통화 원함" → 상품·통신사·연락처·메모가 자동으로 채워집니다.</div>
+      <textarea id="bVoice" class="voice mt8" rows="3" placeholder="받아쓴 내용 (직접 써도 됩니다)">${esc(f.voice || '')}</textarea>
+      <div class="acts"><button class="btn sm ghost" id="bAi" type="button">${f.aiBusy ? 'AI 정리 중…' : 'AI로 정리해서 채우기'}</button></div></div>`;
+  v.innerHTML = `<button class="back" id="bfBack">‹ 뒤로</button><div class="h2">${c.label}</div>${voice}${body}
     <button class="btn mt16" id="bSend" style="margin-top:20px">접수하기</button><div style="height:12px"></div>`;
   $('#bfBack').onclick = goBack;
   $$('#v-sub [data-k]').forEach(el => el.oninput = () => { f[el.dataset.k] = el.value; });
@@ -1040,10 +1056,65 @@ function renderBobForm(st){
     renderBobForm(st);
   };
   $('#bSend').onclick = () => sendBob(st);
+  $('#bVoice').oninput = e => { f.voice = e.target.value; };
+  $('#bAi').onclick = () => bobAI(st);
+  BobMic.bind(st);
 }
+/* BOB 음성 접수: 말한 내용에서 연락처·생년월일·고객 이름은 휴대폰에서 바로 뽑고(서버 AI로 안 보냄), 상품·통신사·메모는 AI가 정리 */
+function bobLocalParse(f, cat){
+  const t = String(f.voice || '');
+  const KD = { 공: 0, 영: 0, 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 륙: 6, 칠: 7, 팔: 8, 구: 9 };
+  const num = t.replace(/[공영일이삼사오육륙칠팔구]{2,}/g, m => m.split('').map(c => KD[c]).join(''));
+  const tel = num.match(/01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/) || num.match(/0\d{1,2}[\s.-]?\d{3,4}[\s.-]?\d{4}/);
+  if (tel && !f.tel) f.tel = tel[0].replace(/\D/g, '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+  const birth = num.match(/(19|20)\d{2}[.\s-]?(0[1-9]|1[0-2])[.\s-]?(0[1-9]|[12]\d|3[01])/);
+  if (cat === 'mit' && birth && !f.birth) f.birth = birth[0].replace(/\D/g, '');
+  const nm = t.match(/([가-힣]{2,4})\s?(고객님|고객|님|씨)/);
+  if (cat === 'mit' && nm && !f.target && !/사장|점장|고객/.test(nm[1])) f.target = nm[1];
+  const own = t.match(/([가-힣]{2,4})\s?사장님/);
+  if (cat === 'smb' && own && !f.owner) f.owner = own[1];
+  const prods = BOBL[cat] || [];
+  const found = prods.filter(p => t.replace(/\s/g, '').toLowerCase().includes(p.replace(/\s/g, '').toLowerCase()));
+  if (found.length && !f.products.length) f.products = found;
+  if (cat === 'mit' && !f.carrier) { const cr = [['SKT', /SKT|에스케이|SK텔레콤/i], ['LGU+', /LG|엘지|유플러스/i], ['알뜰폰', /알뜰/], ['KT', /\bKT\b|케이티/i]].find(x => x[1].test(t)); if (cr) f.carrier = cr[0]; }
+}
+async function bobAI(st){
+  const f = S.bob; if (!f || !(f.voice || '').trim()) { toast('먼저 말하거나 내용을 써 주세요.'); return; }
+  bobLocalParse(f, st.cat);
+  f.aiBusy = true; renderBobForm(st);
+  try {
+    const r = await call('bobAnalyze', { cat: st.cat, text: f.voice });
+    if (r.ai) {
+      if (r.products && r.products.length) f.products = Array.from(new Set(f.products.concat(r.products)));
+      if (r.carrier && !f.carrier) f.carrier = r.carrier;
+      if (r.memo) f.memo = r.memo;
+      toast('AI가 내용을 채웠습니다. 확인 후 접수하세요.');
+    } else { if (!f.memo) f.memo = f.voice.trim(); toast(r.reason || '말한 내용으로 채웠습니다. 확인 후 접수하세요.'); }
+  } catch(e){ if (!f.memo) f.memo = f.voice.trim(); toast(e.message); }
+  finally { f.aiBusy = false; if (S.navState && S.navState.v === 'bobForm') renderBobForm(st); }
+}
+const BobMic = {
+  rec: null, on: false,
+  bind(st){
+    const b = $('#bMic'); if (!b) return;
+    if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { b.classList.add('hidden'); $('#bMicHint').textContent = '이 브라우저는 앱 안 음성 인식을 지원하지 않습니다. 키보드의 마이크 버튼으로 말한 뒤 "AI로 정리"를 누르세요.'; return; }
+    b.classList.toggle('on', this.on); $('#bMicTxt').textContent = this.on ? '듣는 중… 다 말했으면 누르세요' : '눌러서 말로 접수하기';
+    b.onclick = () => this.on ? this.stop() : this.start(st);
+  },
+  start(st){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const f = S.bob;
+    const r = new SR(); this.rec = r; r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true;
+    const base = f.voice ? f.voice.trim() + ' ' : ''; let finals = '';
+    r.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finals += t + ' '; else interim += t; }
+      f.voice = (base + finals + interim).trim(); const el = $('#bVoice'); if (el) el.value = f.voice; };
+    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('마이크 권한을 허용해 주세요.'); };
+    r.onend = () => { this.on = false; f.voice = (base + finals).trim() || f.voice; if (S.navState && S.navState.v === 'bobForm') { if ((f.voice || '').trim()) bobAI(st); else renderBobForm(st); } };
+    try { r.start(); this.on = true; this.bind(st); } catch(e){ toast('음성 인식을 시작할 수 없습니다.'); }
+  },
+  stop(){ try { this.rec && this.rec.stop(); } catch(e){} }
+};
 async function sendBob(st){
   const f = S.bob; const b = $('#bSend');
-  if (st.cat === 'building' && !f.photos.length) { toast('현장 사진을 1장 이상 올려주세요.'); return; }
   if (st.cat !== 'building' && !f.products.length) { toast('관심 상품을 골라주세요.'); return; }
   if (st.cat !== 'building' && !f.consent) { toast('고객 동의 확인에 체크해 주세요.'); return; }
   b.disabled = true; b.textContent = '접수 중…';
@@ -1227,7 +1298,7 @@ function trendSvg(D){
 function renderMe(){
   const u = S.user; const st = Push.status();
   $('#v-me').innerHTML = `<div class="h2">내 정보</div>
-    <div class="card"><div style="font-size:18px;font-weight:800">${esc(u.name)}</div><div class="sub">${esc(u.dept)} · ${esc(u.role)} · 사번 ${esc(u.emp)}</div>${u.email ? `<div class="muted">${esc(u.email)}</div>` : ''}${u.region ? `<div class="muted">담당 권역 ${esc(u.region)}</div>` : ''}</div>
+    <div class="card"><div style="font-size:18px;font-weight:800">${esc(u.name)}</div><div class="sub">${esc(u.dept)} · ${esc(u.role)} · 사번 ${esc(u.emp)}</div>${u.email ? `<div class="muted">${esc(u.email)}</div>` : ''}</div>
     <div class="card"><b>푸시 알림</b> <span class="pill">${esc(st.label)}</span>
       <div class="sub mt8">매일 아침 새 영업기회, 내일 할 일, 월요일 주간 대시보드가 이 휴대폰으로 옵니다.</div>
       ${st.hint ? `<div class="muted mt8">${esc(st.hint)}</div>` : ''}
@@ -1325,7 +1396,6 @@ const Mock = (function(){
     return [
       { track: 'MIT-2612-104233', cat: 'mit', label: '모바일·인터넷·TV', emp: '91000002', at: at(12), title: '박*수 고객', products: '모바일', who: '이*탄', dept: '화성영업부', route: '①', agency: '', photos: 0, status: '접수' },
       { track: 'SMB-2612-552108', cat: 'smb', label: '소상공인', emp: '91000003', at: at(95), title: '고덕 국수집', products: '하이오더, 인터넷', who: '박*덕', dept: '평택영업부', route: '②', agency: '고덕점', photos: 1, status: '대리점 전달' },
-      { track: 'BLD-2612-780331', cat: 'building', label: '빌딩영업 현장 제보', emp: '91000001', at: at(1500), title: '동탄 메디컬타워', products: '', who: '김*장', dept: '화성영업부', route: '', agency: '', photos: 2, status: '접수' }
     ]; })();
   const users = [
     { emp:'91000001', name:'김현장', email:'kim@kt.com', dept:'화성영업부', region:'화성', role:'담당자' },
@@ -1469,7 +1539,7 @@ const Mock = (function(){
     if (action === 'updateActivity') { const a = acts.find(x => x.id === p.id); if (!a) return fail('활동을 찾을 수 없습니다.'); if (!canEditAct(u, a)) return fail('본인 기록 또는 관리자만 수정할 수 있습니다.');
       Object.assign(a, { type: p.type || a.type, result: p.result || '', date: p.date || a.date, memo: p.memo || '', keyName: p.keyName || '', keyRole: p.keyRole || '', keyTel: p.keyTel || '' }); return ok({ id: a.id }); }
     if (action === 'bobSubmit') {
-      const pre = { building: 'BLD', mit: 'MIT', smb: 'SMB' }[p.cat]; if (!pre) return fail('접수 종류를 선택하세요.');
+      const pre = { mit: 'MIT', smb: 'SMB' }[p.cat]; if (!pre) return fail('접수 종류를 선택하세요.');
       if (!/^0\d{8,10}$/.test(String(p.repTel || '').replace(/\D/g, ''))) return fail('보고자(추천자) 연락처를 입력하세요.');
       if (p.cat === 'building' && (!p.photos || !p.photos.length || !p.bname || !p.addr)) return fail('사진·건물명·주소를 입력하세요.');
       if (p.cat !== 'building' && (!p.consent || !(p.products || []).length || !String(p.tel || '').replace(/\D/g, ''))) return fail('관심 상품·연락처·동의 확인이 필요합니다.');
@@ -1484,8 +1554,9 @@ const Mock = (function(){
       const text = '[P&S] ' + label + ' 접수 ' + track + '\n' + (p.cat === 'building' ? '건물: ' + p.bname : p.cat === 'smb' ? '매장: ' + p.shop + ' · ' + p.products.join(', ') : '관심상품: ' + p.products.join(', ') + ' · 통신사 ' + (p.carrier || '모름')) + '\n보고: ' + (p.repName || u.name) + (p.repDept ? '(' + p.repDept + ')' : '') + (p.cat !== 'building' ? '\n' + (p.route === 2 ? '② ' + (p.agency || '') : '①') : '');
       return ok({ track, label, text, sent: { telegram: false, push: 1 } });
     }
+    if (action === 'bobAnalyze') { const t = String(p.text || ''); const list = p.cat === 'smb' ? ['하이오더','서빙로봇','POS','CCTV','모바일','인터넷','TV','전화','기타'] : ['아이폰 듀오','모바일','유심','인터넷','TV']; return ok({ ai: true, products: list.filter(x => t.includes(x)), carrier: /SKT|에스케이/.test(t) ? 'SKT' : '', memo: t.replace(/01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) }); }
     if (action === 'bobMine') return ok({ items: bobs.filter(x => x.emp === u.emp) });
-    if (action === 'bobRecent') { const by = { building: 0, mit: 0, smb: 0 }; bobs.forEach(x => by[x.cat]++); return ok({ month: bobs.length, byCat: by, items: bobs.slice(0, 15).map(x => ({ cat: x.cat, label: x.label, at: x.at, who: x.who, dept: x.dept, products: x.products })) }); }
+    if (action === 'bobRecent') { const by = { mit: 0, smb: 0 }; bobs.forEach(x => by[x.cat]++); return ok({ month: bobs.length, byCat: by, items: bobs.slice(0, 15).map(x => ({ cat: x.cat, label: x.label, at: x.at, who: x.who, dept: x.dept, products: x.products })) }); }
     if (action === 'deleteActivity') { const i = acts.findIndex(x => x.id === p.id); if (i < 0) return fail('활동을 찾을 수 없습니다.'); if (!canEditAct(u, acts[i])) return fail('본인 기록 또는 관리자만 삭제할 수 있습니다.'); acts.splice(i, 1); return ok({ ok: true }); }
     if (action === 'apts') { const st = {}; acts.forEach(a => { if (String(a.placeId).charAt(0) !== 'A') return; const x = st[a.placeId] = st[a.placeId] || { n: 0, last: '' }; x.n++; if (a.date >= x.last) { x.last = a.date; x.lastType = a.type; x.lastResult = a.result; } });
       return ok({ items: mapts.filter(a => !p.region || a.region === p.region).map(a => { const o = Object.assign({}, a, { code: a.code.slice(1) }); const x = st['A' + o.code]; if (x) { o.acts = x.n; o.last = x.last; o.lastType = x.lastType; o.lastResult = x.lastResult; } return o; }), updated: today() }); }

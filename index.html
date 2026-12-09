@@ -167,7 +167,7 @@ code{background:#EEF1F7;border-radius:6px;padding:2px 6px;font-size:13px}
       </form>
       <form id="fCode" class="hidden" autocomplete="off">
         <label for="code">메일로 받은 인증번호 6자리 <span class="muted" id="codeTimer"></span></label>
-        <input id="code" class="inp pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
+        <input id="code" class="inp pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" required>
         <button id="btnVerify" class="btn red mt12" type="submit">로그인</button>
         <button class="btn ghost mt8" type="button" id="btnBack">메일 주소 다시 입력</button>
       </form>
@@ -281,7 +281,7 @@ async function verifyCode(e){
 }
 $('#fMail').addEventListener('submit', requestCode);
 $('#fCode').addEventListener('submit', verifyCode);
-$('#code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,6); if (e.target.value.length === 6) verifyCode(); });
+$('#code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,6); }); // 자동 제출 없음: 입력값을 확인하고 '로그인'을 눌러야 함
 $('#btnBack').onclick = () => { $('#fCode').classList.add('hidden'); $('#fMail').classList.remove('hidden'); clearInterval(codeTimerH); $('#loginMsg').textContent = ''; };
 $$('#demoBox [data-demo]').forEach(b => b.onclick = async () => { $('#email').value = b.dataset.demo; await requestCode(); $('#code').value = '123456'; verifyCode(); });
 

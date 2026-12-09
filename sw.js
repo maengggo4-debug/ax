@@ -2,7 +2,7 @@
  * 1) 앱 화면 캐시 (빠른 실행, 약한 네트워크 대비)
  * 2) 푸시 수신: Firebase Cloud Messaging 데이터 메시지를 알림으로 표시
  */
-const CACHE = 'ax-shell-v1';
+const CACHE = 'ax-shell-v2';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

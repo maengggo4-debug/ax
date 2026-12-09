@@ -149,6 +149,42 @@ code{background:#EEF1F7;border-radius:6px;padding:2px 6px;font-size:13px}
 .pushbar .txt{flex:1;font-size:13px}
 .pin{letter-spacing:8px;text-align:center;font-size:22px;font-weight:700}
 .pin::placeholder{letter-spacing:normal;font-size:14px;font-weight:400}
+.h3{font-size:15px;font-weight:800;margin:16px 2px 8px}.h3.flush{margin:0 0 10px}
+:root{--c-radar:#1C3570;--c-direct:#E07A2B}
+.chips.cwrap{flex-wrap:wrap}
+.pick2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick2 button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pick2 button b{font-size:15px}.pick2 button span{font-size:12px;color:var(--sub)}
+.pick2 button.on{border-color:var(--navy);background:#F2F5FB;box-shadow:inset 0 0 0 1px var(--navy)}
+.prow{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;border-bottom:1px solid #F0F2F6;padding:11px 2px;text-align:left;cursor:pointer}
+.prow .pbody{flex:1;min-width:0;display:flex;flex-direction:column}.prow .pbody b{font-size:15px}
+.prow .chev{color:var(--muted);font-size:20px}
+#fRecent{background:#fff;border-radius:var(--radius);padding:2px 12px;border:1px solid #EDF0F5}
+.map{height:220px;border-radius:12px;margin-top:10px;overflow:hidden}.map.small{height:160px}
+.near{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub);margin-top:8px}
+.linkbtn2{background:none;border:0;color:var(--navy2);font-size:13px;text-decoration:underline;margin-top:8px;cursor:pointer;padding:0}
+.back{background:none;border:0;color:var(--navy2);font-weight:700;font-size:15px;padding:6px 2px 10px;cursor:pointer}
+.phead .pname{font-size:20px;font-weight:800;margin:6px 0 2px;letter-spacing:-.3px}
+.oppbox{background:#F2F5FB;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:13px}
+.timeline{background:#fff;border-radius:var(--radius);border:1px solid #EDF0F5;padding:6px 14px}
+.tl{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F6}.tl:last-child{border-bottom:0}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--muted);margin-top:5px;flex:none}.tl-dot.ok{background:var(--ok)}.tl-dot.bad{background:var(--bad)}
+.tl-body{flex:1;min-width:0;font-size:14px}
+.plink{border:0;cursor:pointer}
+.seg.미분류{background:#8A93A5}
+.empty.sm{padding:18px 6px;font-size:13px}
+.kpi-hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.kpi-hero .k{font-size:12px;color:var(--sub)}.kpi-hero .v{font-size:34px;font-weight:900;color:var(--navy);line-height:1.1}
+.bar2{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#EEF1F7}.bar2 .r{background:var(--c-radar)}.bar2 .d{background:var(--c-direct)}
+.legend i.r{background:var(--c-radar)}.legend i.d{background:var(--c-direct)}
+.segrow{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin:10px 0}
+.segbars .br{display:flex;align-items:center;gap:0;margin:3px 0}.segbars .bar{height:11px;display:inline-block}.segbars .bar.r{background:var(--c-radar);border-radius:4px 0 0 4px}.segbars .bar.d{background:var(--c-direct);border-radius:0 4px 4px 0}.segbars .bar.n{background:#D9E2F5;border-radius:4px}
+.segbars i{font-style:normal;font-size:11px;color:var(--sub);margin-left:6px;white-space:nowrap}
+.toprow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #F0F2F6;font-size:14px}.toprow:last-child{border-bottom:0}
+.toprow .rank{width:18px;font-weight:900;color:var(--navy)}.toprow .tn{flex:1;min-width:0}.toprow .tc{color:var(--sub);font-size:13px;white-space:nowrap}
+.d i{font-style:normal;font-weight:400;opacity:.8}
+.aicmt{font-size:12.5px;color:#C9D3EA;white-space:pre-wrap}
+.scroll{overflow-x:auto}
 .demo-badge{background:#FFD54F;color:#3A2A00;font-size:10px;font-weight:900;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 </style>
 </head>
@@ -214,7 +250,7 @@ code{background:#EEF1F7;border-radius:6px;padding:2px 6px;font-size:13px}
  * ========================================================= */
 const CFG = window.AX_CONFIG || {};
 const LIVE = !!CFG.apiUrl;
-const S = { token: null, user: null, boot: null, tab: 'radar', radar: { seg: '', status: '', scope: 'me', q: '' }, act: { sub: 'write' }, dash: { period: 'lastWeek', scope: 'me' }, form: null, opps: [] };
+const S = { token: null, user: null, boot: null, tab: 'radar', radar: { seg: '', status: '', scope: 'me', q: '' }, act: { sub: 'find', src: 'radar' }, dash: { period: 'lastWeek', scope: 'me' }, form: null, opps: [] };
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
@@ -381,7 +417,7 @@ function bindOppCards(){
     $('[data-act=status]', card).onchange = async e => { try { await call('setOppStatus', { id, status: e.target.value }); toast('상태를 바꿨습니다.'); loadRadarList(); } catch(err){ toast(err.message); loadRadarList(); } };
     const as = $('[data-act=assign]', card);
     if (as) as.onchange = async e => { try { await call('assignOpp', { id, emp: e.target.value }); toast('배정했습니다.'); loadRadarList(); } catch(err){ toast(err.message); loadRadarList(); } };
-    $('[data-act=log]', card).onclick = () => { const o = S.opps.find(x => x.id === id); startForm({ oppId: id, seg: o.seg, target: o.name }); S.act.sub = 'write'; go('act'); };
+    $('[data-act=log]', card).onclick = () => { const o = S.opps.find(x => x.id === id); openPlace(placeFrom(o)); };
   });
 }
 
@@ -389,19 +425,136 @@ function bindOppCards(){
  * 2. 말로 입력하는 BOB — 활동 기록·공유
  * ========================================================= */
 function startForm(pre){
-  S.form = Object.assign({ text: '', seg: '', type: '', result: '', target: '', date: today(), next: '', memo: '', oppId: '', photo: '', touched: {}, auto: {} }, pre || {});
-  if (pre) Object.keys(pre).forEach(k => S.form.touched[k] = true);
+  S.form = Object.assign({ text: '', seg: '', type: '', result: '', date: today(), next: '', memo: '', photo: '', touched: {}, auto: {} }, pre || {});
 }
+function placeFrom(o){ return { id: 'O' + o.id, src: 'radar', name: o.name, addr: o.addr, seg: o.seg, region: o.region, oppId: o.id, category: o.signal, saved: false }; }
+function openPlace(x){ S.place = x; startForm({ seg: x.seg || '' }); if (x.seg) S.form.auto.seg = true; S.act.sub = 'find'; if (S.tab !== 'act') go('act'); else renderAct(); }
+
 async function renderAct(){
   const v = $('#v-act');
+  if (S.place) return renderPlace();
+  const sub = S.act.sub === 'feed' ? 'feed' : 'find';
   v.innerHTML = `<div class="h2">활동</div>
-    <div class="seg2" id="aSub"><button data-v="write" class="${S.act.sub==='write'?'on':''}">기록하기</button><button data-v="feed" class="${S.act.sub==='feed'?'on':''}">팀 피드</button></div>
+    <div class="seg2" id="aSub"><button data-v="find" class="${sub==='find'?'on':''}">건물 찾기</button><button data-v="feed" class="${sub==='feed'?'on':''}">팀 피드</button></div>
     <div id="aBody"></div>`;
   $$('#aSub button').forEach(b => b.onclick = () => { S.act.sub = b.dataset.v; renderAct(); });
-  if (S.act.sub === 'write') renderForm(); else renderFeed();
+  if (sub === 'feed') renderFeed(); else renderFind();
 }
 
-/* 말 → 양식 (규칙 기반, 서버로 문장을 보내지 않음) */
+/* ---- 건물 찾기: ① 레이더 기회  ② 건물 검색(지도) ---- */
+async function renderFind(){
+  const b = $('#aBody'); const src = S.act.src || 'radar';
+  const canSearch = !LIVE || (S.boot.config && S.boot.config.placeSearch);
+  b.innerHTML = `<div class="card">
+      <div class="pick2" id="fSrc">
+        <button data-v="radar" class="${src==='radar'?'on':''}"><b>레이더 기회</b><span>오늘의 공략 대상에서 고르기</span></button>
+        <button data-v="search" class="${src==='search'?'on':''}"><b>건물 검색</b><span>아파트·빌딩·상호 이름으로 찾기</span></button>
+      </div>
+      <form class="toolbar mt12" id="fForm">
+        <input class="inp" id="fQ" enterkeyhint="search" placeholder="${src==='radar'?'기회 이름·주소로 거르기':'예: 동탄 테크노, 푸른숲 2단지'}" value="${esc(S.act.q || '')}">
+        ${src==='search' ? '<button class="btn sm red" type="submit">검색</button>' : ''}
+      </form>
+      ${src==='search' && !canSearch ? '<div class="muted mt8">지도 검색 키가 아직 설정되지 않아, 이미 등록된 건물과 레이더 기회 안에서만 찾습니다.</div>' : ''}
+      ${src==='search' ? '<label class="near"><input type="checkbox" id="fNear" ' + (S.act.near ? 'checked' : '') + '> 내 위치에서 가까운 순</label>' : ''}
+      <div id="fMap" class="map hidden"></div>
+      <div id="fList" class="mt8"></div>
+      ${src==='search' ? '<button class="linkbtn2" id="fManual">찾는 건물이 없나요? 직접 입력</button>' : ''}
+    </div>
+    <div class="h3">최근 활동한 건물</div><div id="fRecent"><div class="spinner"></div></div>`;
+  $$('#fSrc button').forEach(x => x.onclick = () => { S.act.src = x.dataset.v; S.act.q = ''; S.act.results = null; renderFind(); });
+  const near = $('#fNear'); if (near) near.onchange = e => { S.act.near = e.target.checked; };
+  const man = $('#fManual'); if (man) man.onclick = manualPlace;
+  if (src === 'radar') {
+    if (!S.opps.length) { try { S.opps = await call('opps', { scope: 'me' }); } catch(e){} }
+    const draw = () => {
+      const q = ($('#fQ').value || '').trim(); S.act.q = q;
+      const list = S.opps.filter(o => o.status !== '제외' && (!q || o.name.includes(q) || o.addr.includes(q))).slice(0, 40);
+      $('#fList').innerHTML = list.length ? list.map(o => placeRow(placeFrom(o), `${o.status} · ${o.score}점`)).join('') : '<div class="empty sm">담당 레이더 기회가 없습니다. 건물 검색으로 찾아보세요.</div>';
+      bindRows('#fList', list.map(placeFrom));
+    };
+    $('#fQ').oninput = draw; $('#fForm').onsubmit = e => { e.preventDefault(); draw(); };
+    draw();
+  } else {
+    $('#fForm').onsubmit = e => { e.preventDefault(); doSearch(); };
+    if (S.act.results) drawResults(S.act.results);
+  }
+  try { const mine = await call('myPlaces', {}); S.act.recent = mine;
+    $('#fRecent').innerHTML = mine.length ? mine.slice(0, 15).map(x => placeRow(x, `활동 ${x.acts}회 · 최근 ${rel(x.last)} ${x.lastType || ''}`)).join('') : '<div class="empty sm">아직 활동한 건물이 없습니다.</div>';
+    bindRows('#fRecent', mine);
+  } catch(e){ $('#fRecent').innerHTML = `<div class="empty sm">${esc(e.message)}</div>`; }
+}
+async function doSearch(){
+  const q = $('#fQ').value.trim(); S.act.q = q;
+  if (q.length < 2) { toast('두 글자 이상 입력하세요.'); return; }
+  busy($('#fList'));
+  const p = { q };
+  if (S.act.near && navigator.geolocation) {
+    try { const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 6000, maximumAge: 300000 })); p.lat = pos.coords.latitude; p.lng = pos.coords.longitude; } catch(e){ toast('위치를 가져오지 못해 이름순으로 찾습니다.'); }
+  }
+  try { const r = await call('searchPlaces', p); S.act.results = r.items; drawResults(r.items); }
+  catch(e){ $('#fList').innerHTML = `<div class="empty sm">${esc(e.message)}</div>`; }
+}
+function drawResults(items){
+  $('#fList').innerHTML = items.length ? items.map(x => placeRow(x, x.src === 'radar' ? '레이더 기회' : x.saved ? '등록된 건물' : (x.category || '').split('>').pop().trim())).join('') : '<div class="empty sm">검색 결과가 없습니다. 직접 입력할 수 있습니다.</div>';
+  bindRows('#fList', items);
+  KMap.show($('#fMap'), items, openPlace);
+}
+function placeRow(x, meta){
+  return `<button class="prow" data-id="${esc(x.id)}">
+    <span class="seg ${esc(x.seg || '미분류')}">${esc(x.seg || '미분류')}</span>
+    <span class="pbody"><b>${esc(x.name)}</b><span class="sub">${esc(x.road || x.addr || '')}</span><span class="muted">${esc(meta || '')}</span></span>
+    <span class="chev">›</span></button>`;
+}
+function bindRows(sel, items){ $$(sel + ' .prow').forEach(el => el.onclick = () => { const x = items.find(i => i.id === el.dataset.id); if (x) openPlace(x); }); }
+function manualPlace(){
+  modal(`<h3>건물 직접 입력</h3>
+    <label class="sub" for="mName">건물·상호 이름</label><input id="mName" class="inp s mt8" maxlength="80" value="${esc(S.act.q || '')}">
+    <label class="sub mt12" for="mAddr" style="display:block">주소 (시·동까지라도)</label><input id="mAddr" class="inp s mt8" maxlength="150" placeholder="예: 경기도 화성시 오산동">
+    <button class="btn red mt16" id="mOk">이 건물에 기록하기</button><button class="btn ghost mt8" data-close>취소</button>`);
+  $('#mOk').onclick = () => { const name = $('#mName').value.trim(); if (!name) { toast('이름을 입력하세요.'); return; } closeModal(); openPlace({ id: '', src: 'manual', name, addr: $('#mAddr').value.trim(), seg: '', saved: false }); };
+}
+
+/* ---- 건물 화면: 정보 + 활동 기록 + 이 건물 이력 ---- */
+async function renderPlace(){
+  const v = $('#v-act'); const x = S.place;
+  v.innerHTML = `<button class="back" id="pBack">‹ 건물 찾기</button>
+    <div class="card phead">
+      <div><span class="seg ${esc(x.seg || '미분류')}">${esc(x.seg || '미분류')}</span> <span class="muted">${esc(x.src === 'radar' ? '레이더 기회' : x.src === 'kakao' ? '지도 검색' : x.src === 'manual' ? '직접 입력' : '')}</span></div>
+      <div class="pname">${esc(x.name)}</div>
+      <div class="sub">${esc(x.road || x.addr || '')}</div>
+      <div id="pOpp"></div>
+      <div id="pMap" class="map small hidden"></div>
+    </div>
+    <div class="card"><div class="h3 flush">활동 기록</div>
+      <label class="sub" for="voice">말로 남기기</label>
+      <textarea id="voice" class="voice mt8" placeholder="예) 관리소장 면담, 인터넷 약정 3월 만료라 2월에 재방문하기로 함">${esc(S.form.text)}</textarea>
+      <div class="hint">키보드의 마이크 버튼을 누르고 말하면 아래 칸이 자동으로 채워집니다. 고객 휴대폰 번호는 남기지 마세요.</div>
+      <div id="fFields"></div>
+      <button id="btnSave" class="btn red mt16">이 건물에 기록하고 공유</button>
+      <div id="afterSave"></div>
+    </div>
+    <div class="h3">이 건물 활동 이력</div><div id="pHist"><div class="spinner"></div></div>`;
+  $('#pBack').onclick = () => { S.place = null; renderAct(); };
+  let ph;
+  $('#voice').oninput = e => { S.form.text = e.target.value; S.form.memo = S.form.text; clearTimeout(ph); ph = setTimeout(() => { applyParse(); drawFields(); }, 400); };
+  $('#btnSave').onclick = saveActivity;
+  drawFields();
+  KMap.show($('#pMap'), [x]);
+  loadPlaceHistory();
+}
+async function loadPlaceHistory(){
+  const x = S.place;
+  if (!x.id || (!x.saved && x.src === 'kakao')) { $('#pHist').innerHTML = '<div class="empty sm">아직 이 건물에 기록된 활동이 없습니다. 첫 기록을 남겨보세요.</div>'; return; }
+  try {
+    const d = await call('placeDetail', { id: x.id });
+    if (d.opp) $('#pOpp').innerHTML = `<div class="oppbox"><b>레이더</b> ${esc(d.opp.signal)} · ${esc(d.opp.status)} · ${esc(d.opp.score)}점<div class="muted">${esc(d.opp.reason || '')}</div></div>`;
+    $('#pHist').innerHTML = d.acts.length ? '<div class="timeline">' + d.acts.map(a => `<div class="tl">
+        <div class="tl-dot ${a.result==='긍정'?'ok':a.result==='거절'?'bad':''}"></div>
+        <div class="tl-body"><div><b>${esc(a.type)}</b>${a.result ? ' · ' + esc(a.result) : ''} <span class="muted">${esc(a.name)} · ${esc(md(a.date))}</span></div>
+        ${a.memo ? `<div class="sub">${esc(a.memo)}</div>` : ''}${a.next ? `<div class="muted">다음 액션 ${esc(md(a.next))}</div>` : ''}${a.bob ? '<span class="pill st-리드전환">BOB 전환</span>' : ''}</div></div>`).join('') + '</div>'
+      : '<div class="empty sm">아직 이 건물에 기록된 활동이 없습니다. 첫 기록을 남겨보세요.</div>';
+  } catch(e){ $('#pHist').innerHTML = `<div class="empty sm">${esc(e.message)}</div>`; }
+}
 function parseNote(t){
   const r = {}; if (!t) return r;
   const cnt = ks => ks.reduce((n,k) => n + (t.includes(k) ? 1 : 0), 0);
@@ -451,50 +604,25 @@ function applyParse(){
     if (p[k]) { f[k] = p[k]; f.auto[k] = true; } else if (f.auto[k]) { f[k] = ''; f.auto[k] = false; }
   });
 }
-async function renderForm(){
-  if (!S.form) startForm();
-  const f = S.form; const b = $('#aBody');
-  if (!S.opps.length) { try { S.opps = await call('opps', { scope: 'me' }); } catch(e){} }
-  b.innerHTML = `<div class="card">
-    <label class="sub" for="voice"><b>말로 남기기</b></label>
-    <textarea id="voice" class="voice mt8" placeholder="예) 동탄 OO빌딩 관리소장 면담, 인터넷 약정 3월 만료라 2월에 재방문하기로 함">${esc(f.text)}</textarea>
-    <div class="hint">키보드의 마이크 버튼을 누르고 말하면 아래 칸이 자동으로 채워집니다. 고객 휴대폰 번호는 남기지 마세요.</div>
-    <div id="fFields"></div>
-    <button id="btnSave" class="btn red mt16">저장하고 팀과 공유</button>
-    <div id="afterSave"></div>
-  </div>`;
-  let ph;
-  // 입력창은 다시 그리지 않음 (음성 받아쓰기가 끊기지 않도록)
-  $('#voice').oninput = e => { f.text = e.target.value; f.memo = f.text; clearTimeout(ph); ph = setTimeout(() => { applyParse(); drawFields(); }, 400); };
-  $('#btnSave').onclick = saveActivity;
-  drawFields();
-}
 function drawFields(){
   const f = S.form; const L = S.boot.lists; const box = $('#fFields'); if (!box) return;
-  const mine = S.opps.filter(o => o.status !== '제외');
   const autoTag = k => f.auto[k] && !f.touched[k] ? '<span class="auto">자동</span>' : '';
-  const chipSet = (k, arr) => `<div class="chips">${arr.map(x => `<button class="chip ${f[k]===x?'on':''}" data-k="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  const chipSet = (k, arr) => `<div class="chips cwrap">${arr.map(x => `<button class="chip ${f[k]===x?'on':''}" data-k="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   box.innerHTML = `
     <div class="field"><label>세그먼트 *${autoTag('seg')}</label>${chipSet('seg', L.segments)}</div>
     <div class="field"><label>활동 유형 *${autoTag('type')}</label>${chipSet('type', L.actTypes)}</div>
     <div class="field"><label>결과${autoTag('result')}</label>${chipSet('result', L.results)}</div>
-    <div class="field"><label for="fTarget">대상명${autoTag('target')}</label><input id="fTarget" class="inp s" maxlength="80" value="${esc(f.target)}" placeholder="건물·단지·상호"></div>
     <div class="field row2">
-      <div><label for="fDate" class="sub" style="font-size:12px;font-weight:700">활동일</label><input id="fDate" type="date" class="inp s" value="${esc(f.date)}"></div>
-      <div><label for="fNext" class="sub" style="font-size:12px;font-weight:700">다음 액션일${autoTag('next')}</label><input id="fNext" type="date" class="inp s" value="${esc(f.next)}"></div>
-    </div>
-    <div class="field"><label for="fOpp">레이더 기회 연결 (선택)</label>
-      <select id="fOpp" class="inp s"><option value="">연결 안 함</option>${mine.map(o => `<option value="${esc(o.id)}" ${f.oppId===o.id?'selected':''}>[${esc(o.seg)}] ${esc(o.name)} · ${esc(o.status)}</option>`).join('')}</select>
+      <div><label for="fDate">활동일</label><input id="fDate" type="date" class="inp s" value="${esc(f.date)}"></div>
+      <div><label for="fNext">다음 액션일${autoTag('next')}</label><input id="fNext" type="date" class="inp s" value="${esc(f.next)}"></div>
     </div>
     <div class="field"><label for="fPhoto">사진 (선택)</label>
-      <input id="fPhoto" type="file" accept="image/*" capture="environment">
+      <input id="fPhoto" type="file" accept="image/*">
       ${f.photo ? `<img class="photo-prev" src="${f.photo}" alt="첨부 사진 미리보기">` : ''}
     </div>`;
   $$('#fFields .chip').forEach(c => c.onclick = () => { const k = c.dataset.k; f[k] = (f[k] === c.dataset.v && k === 'result') ? '' : c.dataset.v; f.touched[k] = true; drawFields(); });
-  $('#fTarget').oninput = e => { f.target = e.target.value; f.touched.target = true; };
   $('#fDate').onchange = e => { f.date = e.target.value; };
   $('#fNext').onchange = e => { f.next = e.target.value; f.touched.next = true; };
-  $('#fOpp').onchange = e => { f.oppId = e.target.value; const o = S.opps.find(x => x.id === f.oppId); if (o) { f.seg = o.seg; f.touched.seg = true; if (!f.target) f.target = o.name; } drawFields(); };
   $('#fPhoto').onchange = async e => { const file = e.target.files[0]; if (!file) return; try { f.photo = await compress(file); drawFields(); } catch(err){ toast('사진을 읽지 못했습니다.'); } };
 }
 function compress(file){
@@ -506,29 +634,54 @@ function compress(file){
   });
 }
 async function saveActivity(){
-  const f = S.form;
+  const f = S.form; const x = S.place;
   if (!f.seg || !f.type) { toast('세그먼트와 활동 유형은 꼭 골라주세요.'); return; }
   const b = $('#btnSave'); b.disabled = true;
   try {
-    const r = await call('saveActivity', { seg: f.seg, type: f.type, result: f.result, target: f.target, date: f.date, next: f.next, memo: f.memo || f.text, oppId: f.oppId, photo: f.photo });
+    const place = { id: x.id, name: x.name, addr: x.addr, road: x.road, lat: x.lat, lng: x.lng, category: x.category, seg: f.seg };
+    const r = await call('saveActivity', { seg: f.seg, type: f.type, result: f.result, target: x.name, date: f.date, next: f.next, memo: f.memo || f.text, oppId: x.oppId || '', photo: f.photo, place });
     const showBob = f.type === '전환' || f.result === '긍정';
     toast('저장했습니다. 팀 피드에 공유됐어요.');
+    if (r.placeId) { x.id = r.placeId; x.saved = true; }
     S.opps = [];
-    startForm();
-    await renderForm();
+    startForm({ seg: f.seg }); S.form.auto.seg = true;
+    $('#voice').value = ''; drawFields(); loadPlaceHistory();
     if (showBob) {
       $('#afterSave').innerHTML = `<div class="bobbox"><b>BOB 리드로 넘길까요?</b><div class="sub mt8">고객 연락처는 BOB에서 동의 절차와 함께 입력합니다.</div><button class="btn sm red mt8" id="btnBob">BOB 리드로 전환</button></div>`;
       $('#btnBob').onclick = async () => {
-        try { const x = await call('markBob', { activityId: r.id });
-          try { await navigator.clipboard.writeText(x.prefill); } catch(e){}
-          if (x.bobUrl) window.open(x.bobUrl, '_blank', 'noopener'); toast(x.bobUrl ? '내용을 복사했습니다. BOB에 붙여넣으세요.' : '전환 표시했습니다. (BOB 주소 미설정)');
-          $('#afterSave').innerHTML = '';
+        try { const y = await call('markBob', { activityId: r.id });
+          try { await navigator.clipboard.writeText(y.prefill); } catch(e){}
+          if (y.bobUrl) window.open(y.bobUrl, '_blank', 'noopener'); toast(y.bobUrl ? '내용을 복사했습니다. BOB에 붙여넣으세요.' : '전환 표시했습니다. (BOB 주소 미설정)');
+          $('#afterSave').innerHTML = ''; loadPlaceHistory();
         } catch(e){ toast(e.message); }
       };
-    }
+    } else $('#afterSave').innerHTML = '';
   } catch(e){ toast(e.message, 3500); }
   finally { if ($('#btnSave')) $('#btnSave').disabled = false; }
 }
+
+/* ---- 지도 (카카오맵, config.js 의 kakaoJsKey 가 있을 때만) ---- */
+const KMap = {
+  p: null,
+  load(){
+    if (!CFG.kakaoJsKey) return Promise.reject(new Error('no key'));
+    if (window.kakao && kakao.maps && kakao.maps.LatLng) return Promise.resolve();
+    if (this.p) return this.p;
+    this.p = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey=' + encodeURIComponent(CFG.kakaoJsKey); s.onload = () => kakao.maps.load(res); s.onerror = rej; document.head.appendChild(s); });
+    return this.p;
+  },
+  async show(el, items, onPick){
+    if (!el) return;
+    const pts = (items || []).filter(i => Number(i.lat) && Number(i.lng));
+    if (!pts.length) { el.classList.add('hidden'); return; }
+    try { await this.load(); } catch(e){ return; }
+    el.classList.remove('hidden');
+    const map = new kakao.maps.Map(el, { center: new kakao.maps.LatLng(pts[0].lat, pts[0].lng), level: 4 });
+    const bounds = new kakao.maps.LatLngBounds();
+    pts.forEach(p => { const pos = new kakao.maps.LatLng(p.lat, p.lng); bounds.extend(pos); const m = new kakao.maps.Marker({ map, position: pos, title: p.name }); if (onPick) kakao.maps.event.addListener(m, 'click', () => onPick(p)); });
+    if (pts.length > 1) map.setBounds(bounds);
+  }
+};
 
 async function renderFeed(){
   const b = $('#aBody'); busy(b);
@@ -537,7 +690,7 @@ async function renderFeed(){
     if (!list.length) { b.innerHTML = '<div class="empty">아직 공유된 활동이 없습니다.<br>첫 기록을 남겨보세요.</div>'; return; }
     b.innerHTML = list.map(a => `<div class="card feed" data-id="${esc(a.id)}">
       <div class="who"><div><b>${esc(a.name)}</b> <span class="muted">${esc(a.dept)} · ${esc(rel(a.at))}</span></div><span class="seg ${esc(a.seg)}">${esc(a.seg)}</span></div>
-      <div class="meta"><span class="pill">${esc(a.type)}</span>${a.result ? `<span class="pill">${esc(a.result)}</span>` : ''}${a.target ? `<span class="pill">${esc(a.target)}</span>` : ''}${a.next ? `<span class="pill">다음 ${esc(md(a.next))}</span>` : ''}${a.bob ? '<span class="pill st-리드전환">BOB 전환</span>' : ''}</div>
+      <div class="meta"><span class="pill">${esc(a.type)}</span>${a.result ? `<span class="pill">${esc(a.result)}</span>` : ''}${a.target ? `<button class="pill plink" data-place="${esc(a.placeId || '')}" data-name="${esc(a.target)}" data-seg="${esc(a.seg)}">${esc(a.target)} ›</button>` : ''}${a.next ? `<span class="pill">다음 ${esc(md(a.next))}</span>` : ''}${a.bob ? '<span class="pill st-리드전환">BOB 전환</span>' : ''}</div>
       ${a.memo ? `<div class="body">${esc(a.memo)}</div>` : ''}
       <div class="foot">
         <button class="like ${a.liked?'on':''}" data-act="like">👍 ${a.likes}</button>
@@ -551,6 +704,7 @@ async function renderFeed(){
       const id = card.dataset.id;
       $('[data-act=like]', card).onclick = async () => { try { await call('react', { activityId: id, kind: 'like' }); renderFeed(); } catch(e){ toast(e.message); } };
       const p = $('[data-act=photo]', card); if (p) p.onclick = async () => { try { const x = await call('photo', { activityId: id }); modal(`<img src="${x.dataUrl}" style="width:100%;border-radius:12px" alt="활동 사진"><button class="btn ghost mt12" data-close>닫기</button>`); } catch(e){ toast(e.message); } };
+      const pl = $('.plink', card); if (pl && pl.dataset.place) pl.onclick = () => openPlace({ id: pl.dataset.place, name: pl.dataset.name, seg: pl.dataset.seg, saved: true, src: pl.dataset.place.charAt(0) === 'O' ? 'radar' : '' });
       $('[data-act=cmt]', card).onclick = async () => { const inp = $('.cmtin input', card); if (!inp.value.trim()) return; try { await call('react', { activityId: id, kind: 'comment', text: inp.value }); renderFeed(); } catch(e){ toast(e.message); } };
     });
   } catch(e){ b.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
@@ -572,14 +726,16 @@ function periodRange(key){
 function metrics(D, s, e, filter){
   const inR = x => { const d = pDate(x); return d && d >= s && d < e; };
   const f = filter || (() => true);
-  const m = { n:0, c:0, p:0, l:0, a:0 };
+  const m = { n:0, c:0, p:0, l:0, a:0, ar:0, ad:0, pl:0 };
+  const places = new Set();
   D.opps.forEach(o => { if (inR(o.created) && f(o.owner, o.seg)) m.n++; });
   const segOf = {}; D.opps.forEach(o => segOf[o.id] = o.seg);
   D.hist.forEach(h => { if (!inR(h.at) || !f(h.owner, segOf[h.id])) return; if (h.to === '접촉완료') m.c++; else if (h.to === '제안') m.p++; else if (h.to === '리드전환') m.l++; });
-  D.acts.forEach(a => { if (inR(a.date) && f(a.emp, a.seg)) m.a++; });
+  D.acts.forEach(a => { if (inR(a.date) && f(a.emp, a.seg)) { m.a++; if (a.src === 'radar') m.ar++; else m.ad++; if (a.placeId) places.add(a.placeId); } });
+  m.pl = places.size;
   return m;
 }
-function delta(cur, prev, unit){ const d = cur - prev; if (d === 0) return '<span class="d flat">직전과 같음</span>'; return `<span class="d ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d)}${unit||'건'} (직전 ${prev}${unit==='%p'?'%':''})</span>`; }
+function delta(cur, prev, unit){ const d = cur - prev; if (d === 0) return '<span class="d flat">직전과 같음</span>'; return `<span class="d ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d)}${unit||'건'} <i>직전 ${prev}</i></span>`; }
 async function renderDash(){
   const v = $('#v-dash'); const st = S.dash; const role = S.user.role;
   v.innerHTML = `<div class="h2">AI 지사 참모</div>
@@ -594,70 +750,73 @@ async function renderDash(){
 function drawDash(D){
   const R = periodRange(S.dash.period);
   const cur = metrics(D, R.s, R.e), prev = metrics(D, R.ps, R.pe);
-  const now = Date.now(); const staleCut = now - D.staleDays * 864e5;
-  const stale = D.opps.filter(o => (o.status === '신규' || o.status === '방문예정') && pDate(o.updated) && pDate(o.updated).getTime() < staleCut)
-    .sort((a,b) => pDate(a.updated) - pDate(b.updated));
+  const staleCut = Date.now() - D.staleDays * 864e5;
+  const stale = D.opps.filter(o => (o.status === '신규' || o.status === '방문예정') && pDate(o.updated) && pDate(o.updated).getTime() < staleCut).sort((a,b) => pDate(a.updated) - pDate(b.updated));
+  const inR = x => { const d = pDate(x); return d && d >= R.s && d < R.e; };
+  // 건물별 활동 TOP
+  const byPlace = {};
+  D.acts.forEach(a => { if (!inR(a.date) || !a.placeId) return; const x = byPlace[a.placeId] = byPlace[a.placeId] || { name: a.place || a.target || a.placeId, seg: a.seg, n: 0, src: a.src, pos: 0 }; x.n++; if (a.result === '긍정') x.pos++; });
+  const topPlaces = Object.values(byPlace).sort((a,b) => b.n - a.n).slice(0, 5);
+  const radarShare = cur.a ? Math.round(cur.ar / cur.a * 100) : 0;
   const segs = S.boot.lists.segments;
   const segM = segs.map(s => ({ s, m: metrics(D, R.s, R.e, (emp, seg) => seg === s) }));
-  const openNow = D.opps.filter(o => o.status === '신규').length;
-  const tiles = [['신규 기회', cur.n, prev.n], ['접촉', cur.c, prev.c], ['미처리 신규', openNow, null], ['제안', cur.p, prev.p], ['리드 전환', cur.l, prev.l], ['활동', cur.a, prev.a]];
-  const comments = advisorLines(cur, prev, segM, stale, D, R);
   const people = Object.keys(D.users);
   const showPeople = D.scope !== 'me' && people.length > 1;
-  const pm = showPeople ? people.map(emp => ({ emp, name: D.users[emp].name, dept: D.users[emp].dept, m: metrics(D, R.s, R.e, e2 => e2 === emp),
-      open: D.opps.filter(o => o.owner === emp && o.status === '신규').length, stale: stale.filter(o => o.owner === emp).length }))
-      .sort((a,b) => b.m.a - a.m.a) : [];
-  const maxN = Math.max(1, ...segM.map(x => x.m.n), ...segM.map(x => x.m.c));
+  const pm = showPeople ? people.map(emp => ({ emp, name: D.users[emp].name, dept: D.users[emp].dept, m: metrics(D, R.s, R.e, e2 => e2 === emp), stale: stale.filter(o => o.owner === emp).length })).sort((a,b) => b.m.a - a.m.a) : [];
+  const maxSeg = Math.max(1, ...segM.map(x => Math.max(x.m.ar + x.m.ad, x.m.n)));
   $('#dBody').innerHTML = `
-    <div class="card advisor"><div class="t">참모 코멘트 · ${esc(R.label)}</div><ol>${comments.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
-      ${D.aiComment ? `<div class="mt8" style="font-size:12.5px;color:#C9D3EA;white-space:pre-wrap">AI: ${esc(D.aiComment)}</div>` : ''}</div>
-    <div class="tiles">${tiles.map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${esc(t[1])}</div>${t[2] !== null ? delta(t[1], t[2]) : '<span class="d flat">지금 기준</span>'}</div>`).join('')}</div>
-    <div class="muted" style="margin:-4px 2px 10px">비교: 직전 ${S.dash.period.includes('Week') ? '주' : '달'} 대비</div>
-    <div class="card funnel"><b>세그먼트별 퍼널</b><div class="legend"><span><i style="background:#D9E2F5"></i>신규 기회</span><span><i style="background:#8FA9DD"></i>접촉</span><span><i style="background:#2F55A4"></i>제안+리드</span></div>
-      ${segM.map(x => `<div class="fr"><div><span class="seg ${esc(x.s)}">${esc(x.s)}</span></div><div class="bars">
-        <div class="br"><div class="bar" style="width:${x.m.n/maxN*72}%;background:#D9E2F5"></div><i>${x.m.n}</i></div>
-        <div class="br"><div class="bar" style="width:${x.m.c/maxN*72}%;background:#8FA9DD"></div><i>${x.m.c}</i></div>
-        <div class="br"><div class="bar" style="width:${(x.m.p+x.m.l)/maxN*72}%;background:#2F55A4"></div><i>제안 ${x.m.p} · 리드 ${x.m.l}</i></div>
-      </div></div>`).join('')}
+    <div class="card advisor"><div class="t">참모 코멘트 · ${esc(R.label)}</div><ol>${advisorLines(cur, prev, segM, stale, radarShare, topPlaces).map(c => `<li>${esc(c)}</li>`).join('')}</ol>
+      ${D.aiComment ? `<div class="mt8 aicmt">AI: ${esc(D.aiComment)}</div>` : ''}</div>
+    <div class="kpi-hero card">
+      <div><div class="k">활동</div><div class="v">${cur.a}</div>${delta(cur.a, prev.a)}</div>
+      <div class="split">
+        <div class="bar2"><span style="width:${radarShare}%" class="r"></span><span style="width:${100-radarShare}%" class="d"></span></div>
+        <div class="legend"><span><i class="r"></i>레이더 연계 ${cur.ar}</span><span><i class="d"></i>직접 발굴 ${cur.ad}</span></div>
+      </div>
     </div>
-    <div class="card"><b>최근 8주 추이</b>${trendSvg(D)}<div class="legend"><span><i style="background:#C7D3EC"></i>활동</span><span><i style="background:#E4002B"></i>접촉</span></div></div>
-    ${showPeople ? `<div class="card"><b>개인별 (${esc(R.label)})</b><table class="tbl mt8"><thead><tr><th>이름</th><th>활동</th><th>접촉</th><th>제안</th><th>리드</th><th>미처리</th><th>방치</th></tr></thead><tbody>
-      ${pm.map(p => `<tr><td>${esc(p.name)}${D.scope==='all' ? `<div class="muted">${esc(p.dept)}</div>` : ''}</td><td>${p.m.a}</td><td>${p.m.c}</td><td>${p.m.p}</td><td>${p.m.l}</td><td>${p.open}</td><td style="${p.stale?'color:var(--bad);font-weight:700':''}">${p.stale}</td></tr>`).join('')}
-    </tbody></table><div class="muted mt8">순위는 표시하지 않습니다. 활동 많은 순 정렬.</div></div>` : ''}
-    <div class="card"><b>방치된 기회</b> <span class="muted">${D.staleDays}일 이상 변화 없음 · ${stale.length}건</span>
-      ${stale.length ? stale.slice(0,10).map(o => `<div class="mt8" style="display:flex;justify-content:space-between;gap:8px"><div><span class="seg ${esc(o.seg)}">${esc(o.seg)}</span> ${esc(o.name)}<div class="muted">${esc((D.users[o.owner]||{}).name || o.owner)} · ${esc(o.status)} · 마지막 변경 ${esc(md(o.updated))}</div></div></div>`).join('') : '<div class="muted mt8">없습니다. 좋습니다.</div>'}
+    <div class="tiles">
+      ${[['활동한 건물', cur.pl, prev.pl], ['신규 기회', cur.n, prev.n], ['접촉', cur.c, prev.c], ['제안', cur.p, prev.p], ['리드 전환', cur.l, prev.l], ['방치 기회', stale.length, null]].map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div>${t[2] !== null ? delta(t[1], t[2]) : '<span class="d flat">지금 기준</span>'}</div>`).join('')}
+    </div>
+    <div class="card"><b>세그먼트별 활동</b> <span class="muted">레이더 연계·직접 발굴, 신규 기회 대비</span>
+      ${segM.map(x => `<div class="segrow"><span class="seg ${esc(x.s)}">${esc(x.s)}</span>
+        <div class="segbars"><div class="br"><span class="bar r" style="width:${x.m.ar/maxSeg*70}%"></span><span class="bar d" style="width:${x.m.ad/maxSeg*70}%"></span><i>활동 ${x.m.ar + x.m.ad}</i></div>
+        <div class="br"><span class="bar n" style="width:${x.m.n/maxSeg*70}%"></span><i>신규 기회 ${x.m.n} · 접촉 ${x.m.c}</i></div></div></div>`).join('')}
+    </div>
+    <div class="card"><b>최근 8주 활동</b>${trendSvg(D)}<div class="legend"><span><i class="r"></i>레이더 연계</span><span><i class="d"></i>직접 발굴</span></div></div>
+    <div class="card"><b>많이 활동한 건물</b> <span class="muted">${esc(R.label)}</span>
+      ${topPlaces.length ? topPlaces.map((p, i) => `<div class="toprow"><span class="rank">${i+1}</span><span class="seg ${esc(p.seg)}">${esc(p.seg)}</span><span class="tn">${esc(p.name)}</span><span class="tc">${p.n}회${p.pos ? ` · 긍정 ${p.pos}` : ''}</span></div>`).join('') : '<div class="muted mt8">이 기간 활동한 건물이 없습니다.</div>'}
+    </div>
+    ${showPeople ? `<div class="card"><b>개인별 (${esc(R.label)})</b><div class="scroll"><table class="tbl mt8"><thead><tr><th>이름</th><th>활동</th><th>레이더</th><th>직접</th><th>건물</th><th>리드</th><th>방치</th></tr></thead><tbody>
+      ${pm.map(p => `<tr><td>${esc(p.name)}${D.scope==='all' ? `<div class="muted">${esc(p.dept)}</div>` : ''}</td><td>${p.m.a}</td><td>${p.m.ar}</td><td>${p.m.ad}</td><td>${p.m.pl}</td><td>${p.m.l}</td><td style="${p.stale?'color:var(--bad);font-weight:700':''}">${p.stale}</td></tr>`).join('')}
+    </tbody></table></div><div class="muted mt8">순위는 표시하지 않습니다. 활동 많은 순 정렬.</div></div>` : ''}
+    <div class="card"><b>방치된 레이더 기회</b> <span class="muted">${D.staleDays}일 이상 변화 없음 · ${stale.length}건</span>
+      ${stale.length ? stale.slice(0,8).map(o => `<div class="toprow"><span class="seg ${esc(o.seg)}">${esc(o.seg)}</span><span class="tn">${esc(o.name)}<span class="muted"> · ${esc((D.users[o.owner]||{}).name || o.owner)} · ${esc(o.status)}</span></span><span class="tc">${esc(md(o.updated))}</span></div>`).join('') : '<div class="muted mt8">없습니다.</div>'}
     </div>`;
 }
-function advisorLines(cur, prev, segM, stale, D, R){
+function advisorLines(cur, prev, segM, stale, radarShare, topPlaces){
   const out = [];
-  const names = { n:'신규 기회', c:'접촉', p:'제안', l:'리드 전환', a:'활동' };
-  let big = null;
-  Object.keys(names).forEach(k => { const d = cur[k] - prev[k]; if (prev[k] + cur[k] >= 3 && (!big || Math.abs(d) > Math.abs(big.d))) big = { k, d }; });
-  if (big && big.d !== 0) out.push(`${names[big.k]}: 직전 대비 ${Math.abs(big.d)}건 ${big.d > 0 ? '증가' : '감소'} (${prev[big.k]} → ${cur[big.k]}).`);
-  else out.push(`${R.label} 활동 ${cur.a}건, 접촉 ${cur.c}건으로 직전과 비슷합니다.`);
+  const d = cur.a - prev.a;
+  out.push(cur.a ? `활동 ${cur.a}건(직전 ${prev.a}건, ${d >= 0 ? '+' : ''}${d}) 중 레이더 연계 ${radarShare}%, 직접 발굴 ${100 - radarShare}%.` : '이 기간 활동 기록이 없습니다. 건물 찾기에서 첫 기록을 남겨 주세요.');
   const weak = segM.filter(x => x.m.n >= 3).map(x => ({ s: x.s, r: x.m.c / x.m.n, n: x.m.n, c: x.m.c })).sort((a,b) => a.r - b.r)[0];
-  if (weak && weak.r < 0.5) out.push(`${weak.s}는 기회 ${weak.n}건 중 ${weak.c}건만 접촉했습니다. 우선 배정을 점검하세요.`);
-  else if (cur.n) out.push(`신규 기회 ${cur.n}건 중 ${cur.c}건 접촉(${Math.round(cur.c/cur.n*100)}%)했습니다.`);
-  if (stale.length) { const top = stale.slice(0,2).map(o => o.name).join(', '); out.push(`이번 주 할 일: 방치 기회 ${stale.length}건 정리 — 먼저 ${top}.`); }
-  else out.push('이번 주 할 일: 신규 기회 상위 점수부터 방문 일정을 잡으세요.');
+  if (weak && weak.r < 0.5) out.push(`${weak.s} 레이더 기회 ${weak.n}건 중 접촉 ${weak.c}건 — 우선 배정을 점검하세요.`);
+  else if (topPlaces.length) out.push(`가장 많이 찾은 건물은 ${topPlaces[0].name}(${topPlaces[0].n}회)입니다.`);
+  out.push(stale.length ? `이번 주 할 일: 방치 기회 ${stale.length}건 정리 — 먼저 ${stale.slice(0,2).map(o => o.name).join(', ')}.` : '이번 주 할 일: 레이더 상위 점수 기회부터 방문 일정을 잡으세요.');
   return out;
 }
 function trendSvg(D){
   const now = new Date(); const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const mon = addDays(d0, -((d0.getDay()+6)%7));
-  const weeks = []; for (let i = 7; i >= 0; i--) { const s = addDays(mon, -7*i); weeks.push({ s, e: addDays(s,7), m: null }); }
+  const weeks = []; for (let i = 7; i >= 0; i--) { const s = addDays(mon, -7*i); weeks.push({ s, e: addDays(s,7) }); }
   weeks.forEach(w => w.m = metrics(D, w.s, w.e));
   const W = 320, H = 130, pl = 22, pb = 20, pt = 10; const iw = (W - pl - 6) / weeks.length;
-  const mx = Math.max(1, ...weeks.map(w => Math.max(w.m.a, w.m.c)));
+  const mx = Math.max(1, ...weeks.map(w => w.m.a));
   const y = v => pt + (H - pt - pb) * (1 - v/mx);
-  const bars = weeks.map((w,i) => `<rect x="${pl + i*iw + iw*0.18}" y="${y(w.m.a)}" width="${iw*0.64}" height="${H - pb - y(w.m.a)}" rx="3" fill="#C7D3EC"/>`).join('');
-  const pts = weeks.map((w,i) => `${pl + i*iw + iw/2},${y(w.m.c)}`).join(' ');
-  const dots = weeks.map((w,i) => `<circle cx="${pl + i*iw + iw/2}" cy="${y(w.m.c)}" r="3" fill="#E4002B"/>`).join('');
-  const labels = weeks.map((w,i) => i % 2 === 1 || i === weeks.length-1 ? `<text x="${pl + i*iw + iw/2}" y="${H-5}" font-size="9.5" text-anchor="middle" fill="#8A93A5">${w.s.getMonth()+1}/${w.s.getDate()}</text>` : '').join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="최근 8주 활동과 접촉 추이">
-    <line x1="${pl}" x2="${W-6}" y1="${H-pb}" y2="${H-pb}" stroke="#E2E6EE"/>
-    <text x="2" y="${y(mx)+4}" font-size="9.5" fill="#8A93A5">${mx}</text><text x="8" y="${H-pb}" font-size="9.5" fill="#8A93A5">0</text>
-    ${bars}<polyline points="${pts}" fill="none" stroke="#E4002B" stroke-width="1.8"/>${dots}${labels}</svg>`;
+  const bars = weeks.map((w,i) => { const x = pl + i*iw + iw*0.2, bw = iw*0.6; const yr = y(w.m.ar), yt = y(w.m.a);
+    return `<rect x="${x}" y="${yr}" width="${bw}" height="${H - pb - yr}" fill="var(--c-radar)"/><rect x="${x}" y="${yt}" width="${bw}" height="${yr - yt}" fill="var(--c-direct)"/>`; }).join('');
+  const labels = weeks.map((w,i) => i % 2 === 1 || i === weeks.length-1 ? `<text x="${pl + i*iw + iw/2}" y="${H-5}" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".55">${w.s.getMonth()+1}/${w.s.getDate()}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="최근 8주 레이더 연계와 직접 발굴 활동 추이">
+    <line x1="${pl}" x2="${W-6}" y1="${H-pb}" y2="${H-pb}" stroke="currentColor" opacity=".15"/>
+    <text x="2" y="${y(mx)+4}" font-size="9.5" fill="currentColor" opacity=".55">${mx}</text>${bars}${labels}</svg>`;
 }
 
 /* =========================================================
@@ -773,6 +932,14 @@ const Mock = (function(){
   const regions = ['화성','화성','화성','오산','평택','평택','안성'];
   const dong = { '화성':['동탄','봉담','향남'], '오산':['세교','원동'], '평택':['고덕','소사벌','비전'], '안성':['공도','당왕'] };
   const now = Date.now(); const day = 864e5;
+  const mplaces = [
+    ['K9001','동탄 테크노 지식산업센터','경기 화성시 영천동 280','경기 화성시 동탄첨단산업1로 27',37.2215,127.0945,'부동산 > 빌딩','빌딩'],
+    ['K9002','동탄역 롯데캐슬 오피스텔','경기 화성시 오산동 970','경기 화성시 동탄역로 160',37.2009,127.0985,'부동산 > 오피스텔','빌딩'],
+    ['K9003','푸른숲 2단지 아파트','경기 화성시 청계동 520','경기 화성시 동탄대로 446',37.2052,127.1103,'부동산 > 주거시설 > 아파트','아파트'],
+    ['K9004','고덕 비즈타워','경기 평택시 고덕동 1','경기 평택시 고덕중앙로 300',37.0501,127.0402,'부동산 > 빌딩','빌딩'],
+    ['K9005','라온 카페 세교점','경기 오산시 세교동 5','경기 오산시 세교로 77',37.1771,127.0512,'음식점 > 카페','소상공인'],
+    ['K9006','바른 수학학원 동탄','경기 화성시 반송동 88','경기 화성시 동탄반석로 30',37.2003,127.0731,'교육 > 학원','소상공인']
+  ].map(r => ({ id: r[0], src: 'kakao', name: r[1], addr: r[2], road: r[3], lat: r[4], lng: r[5], category: r[6], seg: r[7], region: r[2].split(' ')[1].replace('시',''), saved: true }));
   const iso = t => new Date(t).toISOString();
   const opps = [], hist = [], acts = [], reacts = [];
   for (let i = 0; i < 90; i++) {
@@ -804,8 +971,9 @@ const Mock = (function(){
     const u = pickR(users.filter(x => x.role === '담당자')); const mine = opps.filter(o => o.owner === u.emp);
     const o = rnd() < .7 && mine.length ? pickR(mine) : null; const type = pickR(['방문','방문','전화','제안','관리','전환']);
     const t = now - Math.floor(rnd() * 60) * day - Math.floor(rnd()*9)*3600e3;
-    acts.push({ id: 'A' + (5000 + i), at: iso(t), date: new Date(t).toISOString().slice(0,10), emp: u.emp, name: u.name, dept: u.dept, seg: o ? o.seg : pickR(['아파트','빌딩','소상공인']),
-      oppId: o ? o.id : '', target: o ? o.name : '', type, result: pickR(['긍정','보류','정보수집','긍정','거절']), next: rnd() < .4 ? new Date(t + (3 + Math.floor(rnd()*20))*day).toISOString().slice(0,10) : '',
+    const mp = o ? null : pickR(mplaces);
+    acts.push({ id: 'A' + (5000 + i), at: iso(t), date: new Date(t).toISOString().slice(0,10), emp: u.emp, name: u.name, dept: u.dept, seg: o ? o.seg : mp.seg,
+      oppId: o ? o.id : '', target: o ? o.name : mp.name, placeId: o ? 'O' + o.id : mp.id, src: o ? 'radar' : 'direct', type, result: pickR(['긍정','보류','정보수집','긍정','거절']), next: rnd() < .4 ? new Date(t + (3 + Math.floor(rnd()*20))*day).toISOString().slice(0,10) : '',
       memo: pickR(memos[type]), hasPhoto: false, bob: type === '전환' && rnd() < .7 });
   }
   acts.slice(0, 40).forEach((a, i) => { if (i % 3 === 0) reacts.push({ id: a.id, emp: '92000001', name: '정부서', kind: '공감' }); if (i % 7 === 0) reacts.push({ id: a.id, emp: '91000002', name: '이동탄', kind: '댓글', text: '좋은 정보 감사합니다. 저도 비슷한 단지 있어요.' }); });
@@ -833,12 +1001,23 @@ const Mock = (function(){
       return ok(l.slice().sort((a,b) => (a.status==='신규'?0:1) - (b.status==='신규'?0:1) || b.score - a.score).slice(0,300)); }
     if (action === 'setOppStatus') { const o = opps.find(x => x.id === p.id); if (!o || !canEdit(u,o)) return fail('권한이 없습니다.'); setStatus(o, p.status); return ok({}); }
     if (action === 'assignOpp') { const o = opps.find(x => x.id === p.id); if (u.role === '담당자' || !o || !canEdit(u,o)) return fail('권한이 없습니다.'); const t = userOf(p.emp); if (p.emp && (!t || (u.role === '부서장' && t.dept !== u.dept))) return fail('다른 부서 직원에게는 배정할 수 없습니다.'); o.owner = p.emp || ''; o.updated = new Date().toISOString(); return ok({}); }
+    if (action === 'searchPlaces') { const q = String(p.q || '').trim(); if (q.length < 2) return fail('두 글자 이상 입력하세요.');
+      const hits = mplaces.filter(x => x.name.includes(q) || x.addr.includes(q) || x.road.includes(q)).map(x => Object.assign({}, x, { saved: acts.some(a => a.placeId === x.id) }));
+      const os = opps.filter(o => o.name.includes(q) || o.addr.includes(q)).slice(0, 10).map(o => ({ id: 'O' + o.id, src: 'radar', name: o.name, addr: o.addr, seg: o.seg, region: o.region, oppId: o.id, category: o.signal, saved: false }));
+      return ok({ items: hits.concat(os), kakao: true }); }
+    if (action === 'myPlaces') { const by = {}; acts.filter(a => a.emp === u.emp && a.placeId).forEach(a => { const x = by[a.placeId] = by[a.placeId] || { n: 0, last: '', a }; x.n++; if (a.at > x.last) { x.last = a.at; x.a = a; } });
+      return ok(Object.keys(by).map(id => { const mp = mplaces.find(m => m.id === id); const o = id.charAt(0) === 'O' ? opps.find(x => 'O' + x.id === id) : null; const b = by[id];
+        return Object.assign({ id, src: mp ? 'kakao' : o ? 'radar' : 'manual', name: b.a.target, addr: mp ? mp.addr : o ? o.addr : '', road: mp ? mp.road : '', lat: mp ? mp.lat : '', lng: mp ? mp.lng : '', seg: b.a.seg, oppId: o ? o.id : '', saved: true }, { acts: b.n, last: b.last, lastType: b.a.type }); }).sort((a,b) => b.last < a.last ? -1 : 1)); }
+    if (action === 'placeDetail') { const id = String(p.id); const o = id.charAt(0) === 'O' ? opps.find(x => 'O' + x.id === id) : null; const mp = mplaces.find(m => m.id === id);
+      const list = acts.filter(a => a.placeId === id && seeAct(u, a)).sort((a,b) => b.at < a.at ? -1 : 1).map(a => ({ id: a.id, at: a.at, date: a.date, name: a.name, type: a.type, result: a.result, next: a.next, memo: a.memo, bob: a.bob }));
+      return ok({ place: mp || (o ? { id, name: o.name, addr: o.addr, seg: o.seg } : { id }), opp: o ? { id: o.id, status: o.status, score: o.score, reason: o.reason, signal: o.signal } : null, acts: list }); }
     if (action === 'saveActivity') { if (/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/.test(p.memo || '')) return fail('메모에 휴대폰 번호는 남기지 마세요. 연락처는 BOB 리드 전환 때 동의를 받아 입력합니다.');
       const o = p.oppId ? opps.find(x => x.id === p.oppId) : null; if (o && !canEdit(u,o)) return fail('권한이 없습니다.');
-      const a = { id: 'A' + Date.now(), at: new Date().toISOString(), date: p.date || today(), emp: u.emp, name: u.name, dept: u.dept, seg: p.seg, oppId: o ? o.id : '', target: p.target || (o ? o.name : ''), type: p.type, result: p.result || '', next: p.next || '', memo: p.memo || '', hasPhoto: !!p.photo, photo: p.photo || '', bob: false };
+      const pl = p.place || {}; const pid = pl.id || (o ? 'O' + o.id : 'M' + Date.now()); if (pl.id && pl.id.charAt(0) === 'K' && !mplaces.some(m => m.id === pl.id)) mplaces.push(Object.assign({}, pl, { src: 'kakao', saved: true }));
+      const a = { id: 'A' + Date.now(), at: new Date().toISOString(), date: p.date || today(), emp: u.emp, name: u.name, dept: u.dept, seg: p.seg, oppId: o ? o.id : '', placeId: pid, src: o ? 'radar' : 'direct', target: p.target || pl.name || (o ? o.name : ''), type: p.type, result: p.result || '', next: p.next || '', memo: p.memo || '', hasPhoto: !!p.photo, photo: p.photo || '', bob: false };
       acts.unshift(a);
       if (o) { const to = { '방문':'접촉완료','전화':'접촉완료','관리':'접촉완료','제안':'제안','전환':'리드전환' }[p.type]; if ((rank[to]||0) > (rank[o.status] === undefined ? -1 : rank[o.status])) setStatus(o, to); if (p.result === '거절' && o.status !== '리드전환') setStatus(o, '보류'); }
-      return ok({ id: a.id }); }
+      return ok({ id: a.id, placeId: pid }); }
     if (action === 'feed') return ok(acts.filter(a => seeAct(u,a)).sort((a,b) => b.at < a.at ? -1 : 1).slice(0,60).map(a => { const r = reacts.filter(x => x.id === a.id);
       return Object.assign({}, a, { photo: undefined, likes: r.filter(x => x.kind === '공감').length, liked: r.some(x => x.kind === '공감' && x.emp === u.emp), comments: r.filter(x => x.kind === '댓글').map(x => ({ name: x.name, text: x.text })) }); }));
     if (action === 'react') { const a = acts.find(x => x.id === p.activityId); if (!a || !seeAct(u,a)) return fail('대상 활동을 찾을 수 없습니다.');

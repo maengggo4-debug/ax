@@ -17,5 +17,8 @@ self.AX_CONFIG = {
   },
 
   // Firebase 콘솔 > 프로젝트 설정 > 클라우드 메시징 > 웹 푸시 인증서 > 키 쌍(공개 키)
-  vapidKey: ''
+  vapidKey: '',
+
+  // 카카오 개발자 > 내 애플리케이션 > 앱 키 > JavaScript 키 (공개용, 도메인 제한으로 보호)
+  kakaoJsKey: ''
 };

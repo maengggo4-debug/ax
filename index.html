@@ -216,6 +216,68 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
 @keyframes sp{to{transform:rotate(360deg)}}
 .demo-badge{background:var(--green);color:#000;font-size:10px;font-weight:700;border-radius:var(--r);padding:2px 6px;text-transform:uppercase}
 
+/* A·B·S-TF 공통 */
+.mebtn{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;cursor:pointer;text-align:right;padding:0}
+.mebtn #who{font-size:12px;color:rgba(255,255,255,.7);line-height:1.35}
+.mebtn .meic{width:32px;height:32px;border:1px solid rgba(255,255,255,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--green)}
+.tfic{font-weight:800;font-size:15px;line-height:22px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid currentColor;border-radius:var(--r)}
+.tfhead{display:flex;align-items:center;gap:10px;margin:4px 2px 4px}
+.tfhead .badge{background:#000;color:var(--green);font-weight:800;font-size:13px;padding:4px 8px;border-radius:var(--r);letter-spacing:.5px}
+.tfhead .h2{margin:0}
+.tfdesc{font-size:13px;color:var(--mute);margin:0 2px 12px}
+.msite{display:block;width:100%;text-align:left;cursor:pointer}
+.msite .mprog{flex:0 0 64px;text-align:center;border-left:1px solid var(--line);padding-left:10px;display:flex;flex-direction:column;justify-content:center}
+.msite .mprog b{font-size:28px;line-height:1;color:var(--ash)}.msite .mprog.p3 b{color:var(--ok)}.msite .mprog.p1 b,.msite .mprog.p2 b{color:var(--warn)}
+.msite .mprog span{font-size:11px;font-weight:700;color:var(--mute);margin-top:4px}
+.sdots{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sdot{font-size:11px;font-weight:700;padding:4px 7px 3px;border-radius:var(--r);border:1px solid var(--line);color:var(--mute);background:#fff}
+.sdot.on{border-color:var(--ok);color:var(--ok);background:#f2f9e8}
+.dayban{display:flex;align-items:baseline;gap:10px;margin:8px 2px 12px}
+.dayban b{font-size:22px;color:var(--ink)}.dayban .prog{margin-left:auto;font-size:14px;font-weight:700;color:var(--mute)}.dayban .prog em{font-style:normal;color:var(--ok);font-size:18px}
+.stepc{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;cursor:pointer;position:relative}
+.stepc.done::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok)}
+.stepc.open{border:2px solid #000;padding:13px 15px}
+.stepc .r1{display:flex;justify-content:space-between;align-items:center}
+.stepc .no{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--mute)}
+.stepc .st{font-size:11px;font-weight:800;padding:3px 8px;border-radius:var(--r);border:1px solid var(--line);color:var(--mute)}
+.stepc.done .st{border-color:var(--ok);color:var(--ok)}
+.stepc h4{margin:6px 0 2px;font-size:17px;color:var(--ink)}
+.stepc .d{font-size:13px;color:var(--mute)}.stepc .m{font-size:13px;margin-top:6px;color:var(--body)}.stepc .m b{color:var(--ink)}
+.stepf{background:#fff;border:2px solid #000;border-top:0;border-radius:0 0 var(--r) var(--r);padding:16px;margin:-10px 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pcell{border:1px solid var(--line);border-radius:var(--r);padding:10px;text-align:center;background:#fff}
+.pcell.on{border-color:#000;background:#f2f9e8}
+.pcell .pn{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}.pcell.on .pn{color:var(--ink)}
+.pcell .hint{font-size:11px;color:var(--mute);margin-top:4px}
+.stp{display:flex;align-items:center;justify-content:center;gap:6px}
+.stp button{width:40px;height:40px;border:1px solid var(--line);background:var(--soft);border-radius:var(--r);font-size:20px;font-weight:700;cursor:pointer}
+.stp input{width:56px;height:40px;text-align:center;font-size:22px;font-weight:800;border:1px solid var(--line);border-radius:var(--r)}
+.totbar{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin:10px 0 14px;background:var(--soft)}
+.totbar b{font-size:24px;color:var(--ink)}
+.phprev{position:relative;background:#000;border-radius:var(--r);overflow:hidden}
+.phprev img{display:block;width:100%;max-height:420px;object-fit:contain}
+.phprev .stamp{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:var(--r)}
+.phdrop{display:block;border:1.5px dashed var(--stone);border-radius:var(--r);padding:30px 10px;text-align:center;cursor:pointer;background:var(--soft)}
+.phdrop b{display:block;font-size:30px;color:var(--mute);font-weight:400}
+.yest{font-size:13px;background:var(--soft);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;color:var(--body)}
+.apick{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);margin-top:6px}
+.apick button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 12px;cursor:pointer;font-size:14px}
+.apick button span{display:block;font-size:12px;color:var(--mute)}
+.ovgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.ovc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 10px;cursor:pointer;text-align:left}
+.ovc.on{border:2px solid #000;padding:11px 9px}
+.ovc .k{font-size:12px;font-weight:800;color:var(--mute)}.ovc .v{font-size:24px;font-weight:800;color:var(--ink);line-height:1.2;margin-top:4px}.ovc .s{font-size:11px;color:var(--mute)}
+.dtbl{width:100%;border-collapse:collapse;font-size:13px}
+.dtbl th{font-size:11px;color:var(--mute);font-weight:800;text-align:center;padding:8px 4px;border-bottom:1px solid var(--line);background:var(--soft)}
+.dtbl td{text-align:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.dtbl td.l,.dtbl th.l{text-align:left}
+.dtbl tfoot td{font-weight:800;border-top:2px solid #000;border-bottom:0}
+.rk{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:var(--soft);border-radius:var(--r);margin-right:6px}
+.rk.r1{background:var(--green)}.rk.r2{background:#000;color:#fff}
+.ok3{color:var(--ok);font-weight:800}.miss{color:var(--ash)}
+.dcard{border-top:1px solid var(--line);padding:10px 0}.dcard:first-child{border-top:0}
+.dcard .hd{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.dcard .hd b{color:var(--ink)}.dcard .hd .pl{font-size:12px;color:var(--ok);font-weight:700}.dcard .hd .tm{margin-left:auto;font-size:11px;color:var(--mute)}
+.dcard .bd{font-size:13px;margin-top:4px;white-space:pre-wrap}.dcard dt{font-size:11px;color:var(--mute);font-weight:800;margin-top:4px}.dcard dd{margin:0;font-size:13px;white-space:pre-wrap}
 /* P&S(BOB) */
 .bcat{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:10px;cursor:pointer;position:relative}
 .bcat:active{border-color:var(--green)}
@@ -312,10 +374,12 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
   <section id="app" class="hidden">
     <header class="top">
       <div class="t">경기남부 영업 AX<span id="demoTag" class="demo-badge hidden">DEMO</span></div>
-      <div class="u" id="who"></div>
+      <button class="mebtn" id="btnMe" aria-label="내 정보"><span id="who"></span><span class="meic">◉</span></button>
     </header>
     <main>
-      <div id="v-radar"></div>
+      <div id="v-atf"></div>
+      <div id="v-btf" class="hidden"></div>
+      <div id="v-radar" class="hidden"></div>
       <div id="v-act" class="hidden"></div>
       <div id="v-bob" class="hidden"></div>
       <div id="v-dash" class="hidden"></div>
@@ -323,11 +387,11 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
       <div id="v-sub" class="hidden"></div>
     </main>
     <nav class="tabs">
-      <button data-tab="radar" class="on"><span class="ic">◎</span>영업기회</button>
-      <button data-tab="act"><span class="ic">✎</span>활동</button>
-      <button data-tab="bob"><span class="ic">◆</span>P&amp;S(BOB)</button>
+      <button data-tab="atf" class="on"><span class="ic tfic">A</span>A-TF</button>
+      <button data-tab="btf"><span class="ic tfic">B</span>B-TF</button>
+      <button data-tab="radar"><span class="ic tfic">S</span>S-TF</button>
+      <button data-tab="bob"><span class="ic">◆</span>BOB</button>
       <button data-tab="dash"><span class="ic">▤</span>대시보드</button>
-      <button data-tab="me"><span class="ic">◉</span>내 정보</button>
     </nav>
   </section>
 </div>
@@ -341,7 +405,7 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
  * ========================================================= */
 const CFG = window.AX_CONFIG || {};
 const LIVE = !!CFG.apiUrl;
-const S = { token: null, user: null, boot: null, tab: 'radar', radar: { seg: '아파트', region: '', q: '', sort: 'hhDesc', page: 1, view: 'list' }, act: { region: '', seg: '', q: '' }, dash: { period: 'lastWeek', region: '' }, form: null, opps: [] };
+const S = { token: null, user: null, boot: null, tab: 'atf', tf: { A: { region: '', q: '' }, B: { region: '', q: '' } }, tdash: { period: 'day', tf: 'A' }, radar: { seg: '소상공인', region: '', q: '', sort: 'hhDesc', page: 1, view: 'list' }, act: { region: '', seg: '', q: '' }, dash: { period: 'lastWeek', region: '' }, form: null, opps: [] };
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
@@ -419,7 +483,7 @@ async function enterApp(){
   $('#who').innerHTML = esc(S.user.name) + ' · ' + esc(S.user.role) + '<br>' + esc(S.user.dept);
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   if (!LIVE) $('#demoTag').classList.remove('hidden');
-  Nav.init(); show({ v: 'tab', tab: 'radar' }, true);
+  Nav.init(); show({ v: 'tab', tab: 'atf' }, true);
   if (LIVE && Push.supported() && Notification.permission === 'granted') Push.enable(true).catch(() => {});
 }
 
@@ -427,6 +491,7 @@ async function enterApp(){
  * 탭
  * ========================================================= */
 $$('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+$('#btnMe').onclick = () => go('me');
 /* 상단 제목: 아래로 스크롤하면 숨기고, 위로 올리면 다시 보임 */
 (function(){
   let lastY = window.scrollY, ticking = false;
@@ -447,7 +512,7 @@ const Nav = {
   skip: false, armed: 0,
   init(){
     history.replaceState({ root: true }, '');
-    history.pushState({ v: 'tab', tab: 'radar' }, '');
+    history.pushState({ v: 'tab', tab: 'atf' }, '');
     window.addEventListener('popstate', e => this.pop(e.state));
   },
   pop(st){
@@ -456,7 +521,7 @@ const Nav = {
     if (!st || st.root) {
       if (Date.now() - this.armed < 2000) { history.back(); return; }
       this.armed = Date.now(); toast('뒤로 가기를 한 번 더 누르면 종료됩니다.');
-      history.pushState(S.navState || { v: 'tab', tab: 'radar' }, ''); return;
+      history.pushState(S.navState || { v: 'tab', tab: 'atf' }, ''); return;
     }
     if (st.modal) return;
     show(st, true);
@@ -468,12 +533,13 @@ function show(st, fromPop){
   if (!fromPop) history.pushState(st, '');
   S.navState = st;
   const view = st.v === 'tab' ? st.tab : 'sub';
-  ['radar','act','bob','dash','me','sub'].forEach(t => $('#v-' + t).classList.toggle('hidden', t !== view));
+  ['atf','btf','radar','act','bob','dash','me','sub'].forEach(t => $('#v-' + t).classList.toggle('hidden', t !== view));
   if (st.v === 'tab') { S.tab = st.tab; $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === st.tab)); }
   window.scrollTo(0, 0); const hd = $('header.top'); if (hd) hd.classList.remove('hide');
-  if (st.v === 'tab') ({ radar: renderRadar, act: renderAct, bob: renderBob, dash: renderDash, me: renderMe })[st.tab]();
+  if (st.v === 'tab') ({ atf: () => renderTF('A'), btf: () => renderTF('B'), radar: renderRadar, act: renderAct, bob: renderBob, dash: renderTfDash, me: renderMe })[st.tab]();
   else if (st.v === 'place') { S.place = st.place; if (!S.form || S.form.placeId !== st.place.id || !st.keepForm) startForm(st.edit); renderPlace(); }
   else if (st.v === 'search') renderSearch();
+  else if (st.v === 'mission') renderMission(st);
   else if (st.v === 'bobForm') renderBobForm(st);
   else if (st.v === 'bobMine') renderBobMine();
   else if (st.v === 'bobDone') renderBobDone(st);
@@ -514,13 +580,12 @@ function sortItems(list, key){
 }
 async function renderRadar(){
   const v = $('#v-radar'); const r = S.radar;
-  if (!SEGS.includes(r.seg)) r.seg = '아파트';
+  r.seg = '소상공인'; // S-TF는 소상공인만
   if (!r.sort || !(SORTS[r.seg] || []).concat(SORTS.common).some(x => x[0] === r.sort)) r.sort = DEFAULT_SORT[r.seg];
   v.innerHTML = `
     ${pushBanner()}
-    <div class="h2">영업기회</div>
+    ${tfHead('S', '소상공인', '구인 중·신규 개업 음식점을 찾아 방문·전화 활동을 기록합니다.')}
     ${cityChips('rCity', r.region)}
-    ${segChips('rSeg', r.seg)}
     <div class="toolbar mt12">
       <input class="inp" id="rQ" placeholder="이름·동·주소 검색" value="${esc(r.q)}">
       <div class="seg2 mini" id="rView"><button data-v="list" class="${r.view!=='map'?'on':''}">목록</button><button data-v="map" class="${r.view==='map'?'on':''}">지도</button></div>
@@ -960,6 +1025,213 @@ async function saveActivity(){
 }
 
 /* =========================================================
+ * A-TF(아파트) · B-TF(오피스텔) — 영업 현장 데일리 미션
+ * 흐름: 시 선택 → 내 현장 목록 → 현장 선택 → 오늘의 미션 3단계(스케줄 → 복기·목표 → 마감 실적)
+ * ========================================================= */
+const TFS = { A: { key: 'atf', label: '아파트', unit: '단지', desc: '영업 중인 아파트 단지마다 매일 미션 3단계를 체크합니다.' },
+              B: { key: 'btf', label: '오피스텔', unit: '건물', desc: '영업 중인 오피스텔마다 매일 미션 3단계를 체크합니다.' } };
+const MPRODS = ['모바일', '유심', '인터넷', 'TV'];
+const MSTEPS = [['스케줄 업로드', '오늘 약속 스케줄표 사진'], ['복기 & 목표', '어제 복기 + 오늘 목표'], ['마감 실적', '오늘 가입 건수']];
+function tfHead(tf, label, desc){ return `<div class="tfhead"><span class="badge">${tf}-TF</span><div class="h2">${esc(label)}</div></div><div class="tfdesc">${esc(desc)}</div>`; }
+function todayKo(d){ d = d || new Date(); return `${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; }
+const sum4 = a => (a || []).reduce((x, y) => x + (Number(y) || 0), 0);
+async function renderTF(tf){
+  const T = TFS[tf], st = S.tf[tf], v = $('#v-' + T.key);
+  v.innerHTML = `${pushBanner()}${tfHead(tf, T.label, T.desc)}
+    ${cityChips('tfCity' + tf, st.region)}
+    <div id="tfSum${tf}" class="mt12"></div>
+    <div class="toolbar"><input class="inp" id="tfQ${tf}" placeholder="${T.unit}·대리점·영업자 검색" value="${esc(st.q)}"><button class="btn sm" id="tfAdd${tf}">＋ 현장 등록</button></div>
+    <div id="tfList${tf}" class="mt12"><div class="spinner"></div></div>`;
+  bindPushBanner();
+  $$('#tfCity' + tf + ' .chip').forEach(b => b.onclick = () => { st.region = b.dataset.v; renderTF(tf); });
+  let qh; $('#tfQ' + tf).oninput = e => { clearTimeout(qh); qh = setTimeout(() => { st.q = e.target.value.trim(); drawSites(tf); }, 200); };
+  $('#tfAdd' + tf).onclick = () => siteSheet(tf);
+  try { const d = await call('sites', { tf, region: st.region }); st.items = d.items; drawSites(tf); }
+  catch(e){ $('#tfList' + tf).innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function drawSites(tf){
+  const T = TFS[tf], st = S.tf[tf], all = st.items || [];
+  const list = st.q ? all.filter(x => (x.name + ' ' + (x.agency || '') + ' ' + (x.player || '') + ' ' + (x.addr || '')).includes(st.q)) : all;
+  const done3 = all.filter(x => x.today && x.today.done === 3).length, started = all.filter(x => x.today && x.today.done).length;
+  const sales = all.reduce((n, x) => n + (x.today ? x.today.salesSum : 0), 0);
+  $('#tfSum' + tf).innerHTML = `<div class="sumrow"><div><b>${all.length}</b><span>영업 ${T.unit}</span></div><div><b>${done3}</b><span>미션 완료</span></div><div><b>${started - done3}</b><span>진행 중</span></div><div><b>${sales}</b><span>오늘 실적</span></div></div>`;
+  const box = $('#tfList' + tf);
+  if (!all.length) { box.innerHTML = `<div class="empty">아직 등록된 ${T.unit}이 없습니다.<br><span class="muted">영업 중인 ${T.label}을 "＋ 현장 등록"으로 추가하세요. 누구나 등록할 수 있습니다.</span></div>`; return; }
+  box.innerHTML = list.length ? list.map(siteCard).join('') : '<div class="empty">조건에 맞는 현장이 없습니다.</div>';
+  $$('#tfList' + tf + ' .msite').forEach(c => c.onclick = () => show({ v: 'mission', tf, id: c.dataset.id }));
+}
+function siteCard(x){
+  const t = x.today, n = t ? t.done : 0;
+  return `<button class="card deco msite" data-id="${esc(x.id)}"><div class="trow"><div class="tmain">
+      <div><span class="pill">${esc(x.region)}시</span></div>
+      <div class="tname">${esc(x.name)}</div>
+      <div class="sub">${esc([x.agency, x.player].filter(Boolean).join(' · '))}</div>
+      <div class="sdots">${MSTEPS.map((s, i) => `<span class="sdot ${t && t['step' + (i+1)] ? 'on' : ''}">${i+1} ${esc(s[0])}</span>`).join('')}</div>
+      ${t && t.step3 ? `<div class="muted mt8">오늘 마감 <b style="color:var(--ink)">${t.salesSum}건</b>${t.goalSum ? ' / 목표 ' + t.goalSum + '건' : ''}</div>` : t && t.goalSum ? `<div class="muted mt8">오늘 목표 ${t.goalSum}건</div>` : ''}
+    </div><div class="mprog p${n}"><b>${n}/3</b><span>오늘</span></div></div></button>`;
+}
+/* 현장 등록·수정 — 누구나 등록, 수정·삭제는 등록한 사람과 관리자 */
+async function siteSheet(tf, cur){
+  const T = TFS[tf]; const f = Object.assign({ name: '', region: S.tf[tf].region || '', addr: '', placeId: '', agency: '', player: S.user.name }, cur || {});
+  modal(`<h3>${cur ? '현장 수정' : T.label + ' 현장 등록'}</h3>
+    <div class="field"><label>${T.unit} 이름<span class="req">*</span></label><input class="inp" id="sName" value="${esc(f.name)}" placeholder="${tf === 'A' ? '단지 이름을 입력하면 목록에서 고를 수 있습니다' : '예: 리치안 오피스텔'}" autocomplete="off"><div id="sPick"></div></div>
+    <div class="field"><label>시<span class="req">*</span></label><div class="chips" id="sCity">${CITIES.slice(1).map(c => `<button class="chip ${f.region===c[0]?'on':''}" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></div>
+    <div class="field"><label>주소 (선택)</label><input class="inp" id="sAddr" value="${esc(f.addr)}" placeholder="도로명 또는 지번"></div>
+    <div class="field"><label>영업 대리점</label><input class="inp" id="sAg" value="${esc(f.agency)}" placeholder="예: 한마음"></div>
+    <div class="field"><label>영업자<span class="req">*</span></label><input class="inp" id="sPl" value="${esc(f.player)}" placeholder="영업자 이름"></div>
+    <div class="acts"><button class="btn ghost" data-close>취소</button><button class="btn" id="sSave">${cur ? '저장' : '등록'}</button></div>
+    ${cur ? '<button class="linkbtn2 mt12" id="sDel" style="display:block;margin:12px auto 0;color:var(--err)">이 현장 삭제</button>' : ''}`);
+  $$('#sCity .chip').forEach(b => b.onclick = () => { f.region = b.dataset.v; $$('#sCity .chip').forEach(x => x.classList.toggle('on', x === b)); });
+  if (tf === 'A') {
+    let apts = null, qh;
+    $('#sName').oninput = e => { f.placeId = ''; clearTimeout(qh); const q = e.target.value.trim(); qh = setTimeout(async () => {
+      if (q.length < 2) { $('#sPick').innerHTML = ''; return; }
+      if (!apts) { try { apts = (await call('targets', { seg: '아파트', region: '' })).items; } catch(err){ apts = []; } }
+      const hit = apts.filter(a => (a.name + ' ' + (a.dong || '')).includes(q)).slice(0, 20);
+      $('#sPick').innerHTML = hit.length ? `<div class="apick">${hit.map(a => `<button data-id="${esc(a.id)}">${esc(a.name)}<span>${esc(a.region)}시 · ${esc(a.road || a.addr || '')}${a.size ? ' · ' + a.size + '세대' : ''}</span></button>`).join('')}</div>` : '';
+      $$('#sPick button').forEach(b => b.onclick = () => { const a = apts.find(x => x.id === b.dataset.id); f.name = a.name; f.region = a.region; f.addr = a.road || a.addr || ''; f.placeId = a.id;
+        $('#sName').value = a.name; $('#sAddr').value = f.addr; $$('#sCity .chip').forEach(x => x.classList.toggle('on', x.dataset.v === a.region)); $('#sPick').innerHTML = ''; });
+    }, 250); };
+  }
+  $('#sSave').onclick = async () => {
+    const b = $('#sSave'); b.disabled = true;
+    try {
+      const p = { tf, id: cur ? cur.id : '', name: $('#sName').value.trim(), region: f.region, addr: $('#sAddr').value.trim(), placeId: f.placeId, agency: $('#sAg').value.trim(), player: $('#sPl').value.trim() };
+      const r = await call('saveSite', p); closeModal(); toast(cur ? '저장했습니다.' : '등록했습니다.');
+      if (cur) renderMission(S.navState); else setTimeout(() => show({ v: 'mission', tf, id: r.id }), 80);
+    } catch(e){ toast(e.message, 3000); b.disabled = false; }
+  };
+  if ($('#sDel')) $('#sDel').onclick = async () => {
+    if (!confirm(`"${f.name}" 현장을 삭제할까요? 미션 기록은 남습니다.`)) return;
+    try { await call('deleteSite', { id: cur.id }); closeModal(); toast('삭제했습니다.'); setTimeout(() => go(T.key), 50); } catch(e){ toast(e.message); }
+  };
+}
+/* 오늘의 미션 */
+async function renderMission(st){
+  const v = $('#v-sub');
+  if (!S.ms || S.ms.id !== st.id) { S.ms = { id: st.id, open: 0, data: null }; v.innerHTML = '<div class="spinner"></div>'; }
+  try { S.ms.data = await call('mission', { siteId: st.id }); } catch(e){ v.innerHTML = `<button class="back" id="mBack">‹ 뒤로</button><div class="empty">${esc(e.message)}</div>`; $('#mBack').onclick = goBack; return; }
+  drawMission(st);
+}
+function drawMission(st){
+  const v = $('#v-sub'), d = S.ms.data, x = d.site, n = d.note || {}, done = n.done || 0;
+  v.innerHTML = `<button class="back" id="mBack">‹ 뒤로</button>
+    <div class="tfhead"><span class="badge">${esc(x.tf)}-TF</span><div class="h2">${esc(x.name)}</div></div>
+    <div class="tfdesc">${esc([x.region + '시', x.agency, x.player].filter(Boolean).join(' · '))}${x.canEdit ? ' · <button class="linkbtn2" id="mEdit" style="display:inline">수정</button>' : ''}</div>
+    <div class="dayban"><b>${todayKo()}</b><span class="muted">TODAY</span><span class="prog">완료 <em>${done}</em>/3</span></div>
+    ${MSTEPS.map((s, i) => stepCard(i + 1, s, n)).join('')}
+    <div style="height:16px"></div>`;
+  $('#mBack').onclick = goBack;
+  if ($('#mEdit')) $('#mEdit').onclick = () => siteSheet(x.tf, x);
+  $$('#v-sub .stepc').forEach(b => b.onclick = () => { const k = Number(b.dataset.k); S.ms.open = S.ms.open === k ? 0 : k; drawMission(st); if (S.ms.open) setTimeout(() => { const f = $('#stepf'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); });
+  if (S.ms.open) bindStep(S.ms.open, st);
+}
+function stepCard(k, s, n){
+  const data = n['step' + k], open = S.ms.open === k;
+  let meta = '';
+  if (data) meta = k === 1 ? `${esc(data.at)} 업로드` : k === 2 ? `목표 <b>${n.goalSum}건</b> · ${esc(data.at)}` : `<b>${n.salesSum}건</b> 마감 · ${esc(data.at)}`;
+  return `<button class="stepc ${data ? 'done' : ''} ${open ? 'open' : ''}" data-k="${k}"><div class="r1"><span class="no">STEP 0${k}</span><span class="st">${open ? '작성 중' : data ? '완료' : '미완'}</span></div>
+    <h4>${esc(s[0])}</h4><div class="d">${esc(s[1])}</div>${meta ? `<div class="m">${meta}</div>` : ''}</button>${open ? `<div class="stepf" id="stepf">${stepForm(k, n)}</div>` : ''}`;
+}
+function stepper(id, val, hint){ return `<div class="pcell ${val ? 'on' : ''}" data-cell="${id}"><div class="pn">${esc(MPRODS[Number(id.slice(-1))])}</div><div class="stp"><button type="button" data-d="-1" data-for="${id}">−</button><input type="number" inputmode="numeric" id="${id}" value="${val || 0}" min="0"><button type="button" data-d="1" data-for="${id}">＋</button></div>${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</div>`; }
+function stepForm(k, n){
+  const y = S.ms.data.yesterday;
+  if (k === 1) { const has = n.step1;
+    return `${has ? `<div class="phprev"><img id="phImg" alt="오늘 스케줄 사진"><div class="stamp">${esc(has.at)} 업로드</div></div><div class="acts"><label class="btn ghost sm" for="phIn" style="display:inline-flex;align-items:center">다시 올리기</label><button class="btn ghost sm" id="phDel">삭제</button></div>`
+      : `<label class="phdrop" for="phIn"><b>＋</b>오늘 약속 스케줄표 사진 올리기</label>`}<input type="file" id="phIn" accept="image/*" capture="environment" class="hidden">`; }
+  if (k === 2) { const s = n.step2 || {}, g = s.goal || [0, 0, 0, 0];
+    return `${y && y.step3 ? `<div class="yest"><b>어제 마감</b> ${y.salesSum}건 (${MPRODS.map((p, i) => p + ' ' + y.step3.sales[i]).join(' · ')})${y.step3.memo ? '<br>' + esc(y.step3.memo) : ''}</div>` : ''}
+      <div class="field"><label>어제 잘된 점</label><textarea id="s2good" class="voice" rows="2" placeholder="예: 901동 방문 시 사은품 시연하니 결합 4종 성사">${esc(s.good || '')}</textarea></div>
+      <div class="field"><label>아쉬운 점</label><textarea id="s2bad" class="voice" rows="2" placeholder="예: 오후 약속 3건 중 2건 부재중 — 전날 확인전화 누락">${esc(s.bad || '')}</textarea></div>
+      <div class="field"><label>오늘 목표</label><div class="pgrid">${MPRODS.map((p, i) => stepper('g' + i, g[i])).join('')}</div></div>
+      <div class="totbar"><span>목표 합계</span><b id="gTot">${sum4(g)}건</b></div><button class="btn" id="s2save">저장</button>`; }
+  const s = n.step3 || {}, v = s.sales || [0, 0, 0, 0], g = n.step2 ? n.step2.goal : null;
+  return `<div class="pgrid">${MPRODS.map((p, i) => stepper('r' + i, v[i], g ? '목표 ' + g[i] : '')).join('')}</div>
+    <div class="totbar"><span>마감 합계${g ? ' (목표 ' + sum4(g) + ')' : ''}</span><b id="rTot">${sum4(v)}건</b></div>
+    <div class="field"><label>특이사항</label><textarea id="s3memo" class="voice" rows="2" placeholder="예: 위약금 과다로 실패, 내일 재접촉 예정">${esc(s.memo || '')}</textarea></div>
+    <button class="btn" id="s3save">${n.step3 ? '마감 수정' : '마감 저장 (0건도 저장)'}</button>`;
+}
+function bindStep(k, st){
+  const d = S.ms.data, n = d.note || {};
+  const tot = pre => { let t = 0; for (let i = 0; i < 4; i++) { const el = $('#' + pre + i); const val = Math.max(0, parseInt(el.value, 10) || 0); t += val; el.closest('.pcell').classList.toggle('on', val > 0); } const o = $('#' + pre + 'Tot'); if (o) o.textContent = t + '건'; };
+  $$('#stepf [data-for]').forEach(b => b.onclick = () => { const el = $('#' + b.dataset.for); el.value = Math.max(0, (parseInt(el.value, 10) || 0) + Number(b.dataset.d)); tot(b.dataset.for[0]); });
+  $$('#stepf input[type=number]').forEach(el => el.oninput = () => tot(el.id[0]));
+  const save = async (step, payload, btn) => {
+    if (btn) btn.disabled = true;
+    try { const r = await call('saveMission', Object.assign({ siteId: st.id, step }, payload)); d.note = r.note; S.ms.open = 0; toast(step === 3 ? `${r.note.salesSum}건 마감 저장` : '저장했습니다.'); drawMission(st); }
+    catch(e){ toast(e.message, 3000); if (btn) btn.disabled = false; }
+  };
+  if (k === 1) {
+    if (n.step1) call('missionPhoto', { siteId: st.id, date: d.date }).then(r => { const im = $('#phImg'); if (im) im.src = r.dataUrl; }).catch(() => {});
+    $('#phIn').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { toast('올리는 중…'); await save(1, { image: await compress(f) }); } catch(err){ toast('사진을 읽지 못했습니다.'); } };
+    if ($('#phDel')) $('#phDel').onclick = () => { if (confirm('올린 스케줄 사진을 삭제할까요?')) save(1, { remove: true }); };
+  } else if (k === 2) {
+    $('#s2save').onclick = () => save(2, { good: $('#s2good').value.trim(), bad: $('#s2bad').value.trim(), goal: [0, 1, 2, 3].map(i => parseInt($('#g' + i).value, 10) || 0) }, $('#s2save'));
+  } else {
+    $('#s3save').onclick = () => save(3, { sales: [0, 1, 2, 3].map(i => parseInt($('#r' + i).value, 10) || 0), memo: $('#s3memo').value.trim() }, $('#s3save'));
+  }
+}
+
+/* =========================================================
+ * 대시보드 — A·B·S-TF 일일 활동
+ * ========================================================= */
+async function renderTfDash(){
+  const v = $('#v-dash'), q = S.tdash;
+  v.innerHTML = `<div class="tfhead"><div class="h2">대시보드</div></div><div class="tfdesc">${todayKo()} 기준 · A·B·S-TF 활동</div>
+    <div class="seg2" id="dPer"><button data-v="day" class="${q.period==='day'?'on':''}">오늘</button><button data-v="month" class="${q.period==='month'?'on':''}">이번 달 누적</button></div>
+    <div id="dBody" class="mt12"><div class="spinner"></div></div>`;
+  $$('#dPer button').forEach(b => b.onclick = () => { q.period = b.dataset.v; renderTfDash(); });
+  try { q.data = await call('tfDash', { period: q.period }); drawTfDash(); }
+  catch(e){ $('#dBody').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function drawTfDash(){
+  const q = S.tdash, d = q.data, day = d.period === 'day';
+  const ov = (tf, k, val, sub) => `<button class="ovc ${q.tf===tf?'on':''}" data-tf="${tf}"><div class="k">${k}</div><div class="v">${val}</div><div class="s">${sub}</div></button>`;
+  let html = `<div class="ovgrid">
+      ${ov('A', 'A-TF 아파트', d.A.sum + '건', day ? `완료 ${d.A.done3}/${d.A.sites.length}단지` : `${d.A.sites.length}단지`)}
+      ${ov('B', 'B-TF 오피스텔', d.B.sum + '건', day ? `완료 ${d.B.done3}/${d.B.sites.length}건물` : `${d.B.sites.length}건물`)}
+      ${ov('S', 'S-TF 소상공인', d.S.count + '건', `긍정 ${d.S.cnt['긍정'] || 0} · ${d.S.people}명`)}
+    </div>`;
+  if (q.tf === 'S') html += sDash(d.S);
+  else html += mDash(q.tf, d[q.tf], day, d);
+  $('#dBody').innerHTML = html;
+  $$('#dBody .ovc').forEach(b => b.onclick = () => { q.tf = b.dataset.tf; drawTfDash(); });
+  $$('#dBody [data-ph]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await call('missionPhoto', { siteId: b.dataset.ph, date: d.date }); b.outerHTML = `<img src="${r.dataUrl}" alt="스케줄 사진" style="width:100%;margin-top:6px;border-radius:2px">`; } catch(e){ toast(e.message); b.disabled = false; } });
+  $$('#dBody [data-site]').forEach(b => b.onclick = () => show({ v: 'mission', tf: q.tf, id: b.dataset.site }));
+}
+function mDash(tf, D, day, d){
+  const T = TFS[tf];
+  if (!D.sites.length) return `<div class="empty">등록된 ${T.unit}이 없습니다. ${tf}-TF 탭에서 현장을 등록하세요.</div>`;
+  const rows = D.sites;
+  let h = `<div class="sumrow" style="grid-template-columns:repeat(5,1fr)"><div><b>${D.sum}</b><span>합계</span></div>${MPRODS.map((p, i) => `<div><b>${D.total[i]}</b><span>${p}</span></div>`).join('')}</div>
+    <div class="card"><div class="h3 flush">마감 실적${D.goalSum ? ` <span class="muted" style="font-size:13px">목표 ${D.goalSum}건 · 달성 ${Math.round(D.sum / D.goalSum * 100)}%</span>` : ''}</div>
+    <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th>${MPRODS.map(p => `<th>${p}</th>`).join('')}<th>합계</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td class="l"><span class="rk ${i===0&&r.salesSum?'r1':i===1&&r.salesSum?'r2':''}">${i+1}</span><button class="linkbtn2" data-site="${esc(r.id)}" style="display:inline;text-align:left">${esc(r.name)}</button><div class="muted" style="font-size:11px;margin-left:26px">${esc([r.agency, r.player].filter(Boolean).join(' · '))}</div></td>${r.sales.map(n => `<td>${n}</td>`).join('')}<td><b>${r.salesSum}</b></td></tr>`).join('')}
+    </tbody><tfoot><tr><td class="l">전체</td>${D.total.map(n => `<td>${n}</td>`).join('')}<td>${D.sum}</td></tr></tfoot></table></div></div>`;
+  if (!day) return h;
+  const pill = ok => ok ? '<span class="ok3">완료</span>' : '<span class="miss">미완</span>';
+  h += `<div class="card"><div class="h3 flush">오늘의 미션 수행 <span class="muted" style="font-size:13px">${D.done3}/${rows.length} 완료</span></div>
+    <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}·영업자</th><th>스케줄</th><th>복기·목표</th><th>마감</th><th>진행</th></tr></thead><tbody>
+    ${rows.map(r => { const t = r.today || {}; const c = t.done || 0; return `<tr><td class="l">${esc(r.name)}<div class="muted" style="font-size:11px">${esc(r.player || '')}</div></td><td>${pill(t.step1)}</td><td>${pill(t.step2)}</td><td>${pill(t.step3)}</td><td class="${c===3?'ok3':c?'':'miss'}">${c}/3</td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+  const goals = rows.filter(r => r.today && r.today.step2);
+  if (goals.length) h += `<div class="card"><div class="h3 flush">오늘의 목표·복기 <span class="muted" style="font-size:13px">${goals.length}곳</span></div>${goals.map(r => { const s = r.today.step2; return `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(s.at)}</span></div>
+      <dl><dt>목표</dt><dd><b>${r.today.goalSum}건</b> <span class="muted">${MPRODS.map((p, i) => p + ' ' + s.goal[i]).join(' · ')}</span></dd>${s.good ? `<dt>잘된 점</dt><dd>${esc(s.good)}</dd>` : ''}${s.bad ? `<dt>아쉬운 점</dt><dd>${esc(s.bad)}</dd>` : ''}</dl></div>`; }).join('')}</div>`;
+  const memos = rows.filter(r => r.today && r.today.step3 && r.today.step3.memo);
+  if (memos.length) h += `<div class="card"><div class="h3 flush">오늘의 특이사항</div>${memos.map(r => `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(r.today.step3.at)} · ${r.today.salesSum}건</span></div><div class="bd">${esc(r.today.step3.memo)}</div></div>`).join('')}</div>`;
+  const ph = rows.filter(r => r.today && r.today.step1);
+  if (ph.length) h += `<div class="card"><div class="h3 flush">오늘의 스케줄 <span class="muted" style="font-size:13px">${ph.length}곳 업로드</span></div>${ph.map(r => `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(r.today.step1.at)}</span></div><button class="btn ghost sm mt8" data-ph="${esc(r.id)}">사진 보기</button></div>`).join('')}</div>`;
+  return h;
+}
+function sDash(D){
+  const c = D.cnt || {};
+  let h = `<div class="sumrow" style="grid-template-columns:repeat(3,1fr)"><div><b>${D.count}</b><span>활동</span></div><div><b>${c['방문'] || 0}</b><span>방문</span></div><div><b>${c['전화'] || 0}</b><span>전화</span></div></div>
+    <div class="sumrow"><div><b>${c['긍정'] || 0}</b><span>긍정</span></div><div><b>${c['보류'] || 0}</b><span>보류</span></div><div><b>${c['거절'] || 0}</b><span>거절</span></div><div><b>${c['정보수집'] || 0}</b><span>정보수집</span></div></div>`;
+  h += `<div class="card"><div class="h3 flush">소상공인 활동</div>${D.items.length ? D.items.map(a => `<div class="dcard"><div class="hd"><b>${esc(a.place)}</b>${a.region ? `<span class="pill">${esc(a.region)}</span>` : ''}<span class="pl">${esc(a.name)}</span><span class="tm">${esc(a.at)}</span></div><div class="bd"><b>${esc(a.type || '')}</b>${a.result ? ' · ' + esc(a.result) : ''}${a.memo ? ' — ' + esc(a.memo) : ''}</div></div>`).join('') : '<div class="empty">이 기간 활동이 없습니다. S-TF 탭에서 매장을 골라 기록하세요.</div>'}</div>`;
+  return h;
+}
+
+/* =========================================================
  * 영업기회 P&S (BOB) — 빌딩 제보 · 모바일/인터넷/TV · 소상공인 접수
  * ========================================================= */
 const BOBC = {
@@ -1391,6 +1663,18 @@ if (LIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.j
 const Mock = (function(){
   if (LIVE) return null;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const mdate = off => { const d = new Date(Date.now() + (off || 0) * 864e5); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const mout = n => { if (!n) return null; const o = { step1: n.s1 ? { has: true, at: n.s1.at } : null, step2: n.s2 ? { good: n.s2.good || '', bad: n.s2.bad || '', goal: n.s2.goal, at: n.s2.at } : null, step3: n.s3 ? { sales: n.s3.sales, memo: n.s3.memo || '', at: n.s3.at } : null, by: n.by || '' };
+    o.done = [o.step1, o.step2, o.step3].filter(Boolean).length; o.goalSum = o.step2 ? sum4(o.step2.goal) : 0; o.salesSum = o.step3 ? sum4(o.step3.sales) : 0; return o; };
+  const msites = [
+    { id: 'A1', tf: 'A', name: '힐스테이트 평택 더퍼스트', region: '평택', addr: '경기 평택시 비전동', agency: '한마음', player: '김영업', by: '91000001', byName: '김현장' },
+    { id: 'A2', tf: 'A', name: '동탄역 롯데캐슬', region: '화성', addr: '경기 화성시 동탄역로', agency: '다이렉트', player: '박상담', by: '91000002', byName: '이동탄' },
+    { id: 'A3', tf: 'A', name: '오산 세교 호반써밋', region: '오산', addr: '경기 오산시 세교동', agency: '한마음', player: '이대리', by: '91000001', byName: '김현장' },
+    { id: 'B1', tf: 'B', name: '리치안 오피스텔', region: '오산', addr: '경기 오산시 오산동', agency: '고객센터', player: '최팀장', by: '91000003', byName: '박고덕' }
+  ];
+  const mnotes = {}; mnotes[mdate()] = { A1: { s2: { good: '사은품 시연 후 결합 성사', bad: '오후 부재 2건', goal: [3, 1, 2, 1], at: '09:12' }, s3: { sales: [2, 0, 1, 1], memo: '1502호 내일 오전 회신 약속', at: '18:40' }, by: '김영업' },
+    A2: { s2: { good: '', bad: '', goal: [2, 0, 1, 0], at: '09:30' }, by: '박상담' } };
+  mnotes[mdate(-1)] = { A1: { s3: { sales: [1, 1, 0, 0], memo: '', at: '18:20' } } };
   const pickR = a => a[Math.floor(rnd() * a.length)];
   const bobs = (() => { const d = new Date(); const at = m => { const x = new Date(d.getTime() - m * 60000); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()) + ' ' + pad(x.getHours()) + ':' + pad(x.getMinutes()); };
     return [
@@ -1538,6 +1822,30 @@ const Mock = (function(){
       return ok({ seg: p.seg, items, updated: today() }); }
     if (action === 'updateActivity') { const a = acts.find(x => x.id === p.id); if (!a) return fail('활동을 찾을 수 없습니다.'); if (!canEditAct(u, a)) return fail('본인 기록 또는 관리자만 수정할 수 있습니다.');
       Object.assign(a, { type: p.type || a.type, result: p.result || '', date: p.date || a.date, memo: p.memo || '', keyName: p.keyName || '', keyRole: p.keyRole || '', keyTel: p.keyTel || '' }); return ok({ id: a.id }); }
+    if (action === 'sites') { const td = mdate(); return ok({ tf: p.tf, date: td, items: msites.filter(x => x.tf === p.tf && !x.del && (!p.region || x.region === p.region)).map(x => Object.assign({}, x, { today: mout((mnotes[td] || {})[x.id]), canEdit: u.role === '관리자' || x.by === u.emp })) }); }
+    if (action === 'saveSite') {
+      if (!p.name) return fail('이름을 입력하세요.'); if (!p.region) return fail('시를 선택하세요.'); if (!p.player) return fail('영업자를 입력하세요.');
+      if (p.id) { const x = msites.find(y => y.id === p.id); if (!x) return fail('현장을 찾을 수 없습니다.'); if (!(u.role === '관리자' || x.by === u.emp)) return fail('등록한 사람과 관리자만 고칠 수 있습니다.'); Object.assign(x, { name: p.name, region: p.region, addr: p.addr, agency: p.agency, player: p.player }); return ok({ id: x.id }); }
+      if (msites.some(x => !x.del && x.tf === p.tf && x.name === p.name && x.player === p.player && (x.agency || '') === (p.agency || ''))) return fail('이미 등록된 현장입니다.');
+      const id = p.tf + Date.now().toString(36).toUpperCase(); msites.push({ id, tf: p.tf, name: p.name, region: p.region, addr: p.addr || '', agency: p.agency || '', player: p.player, by: u.emp, byName: u.name }); return ok({ id });
+    }
+    if (action === 'deleteSite') { const x = msites.find(y => y.id === p.id); if (!x || !(u.role === '관리자' || x.by === u.emp)) return fail('등록한 사람과 관리자만 지울 수 있습니다.'); x.del = true; return ok({ ok: true }); }
+    if (action === 'mission') { const x = msites.find(y => y.id === p.siteId && !y.del); if (!x) return fail('현장을 찾을 수 없습니다.'); const td = mdate(), yd = mdate(-1);
+      return ok({ site: Object.assign({}, x, { canEdit: u.role === '관리자' || x.by === u.emp }), date: td, note: mout((mnotes[td] || {})[x.id]), yesterday: mout((mnotes[yd] || {})[x.id]) }); }
+    if (action === 'saveMission') { const td = mdate(); mnotes[td] = mnotes[td] || {}; const n = mnotes[td][p.siteId] = mnotes[td][p.siteId] || {}; const hm = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+      if (p.step === 1) { if (p.remove) delete n.s1; else if (!p.image) return fail('사진을 올려주세요.'); else n.s1 = { img: p.image, at: hm }; }
+      if (p.step === 2) { if (!p.good && !p.bad && !sum4(p.goal)) return fail('한 항목 이상 입력해주세요.'); n.s2 = { good: p.good, bad: p.bad, goal: p.goal, at: hm }; }
+      if (p.step === 3) n.s3 = { sales: p.sales, memo: p.memo, at: hm };
+      n.by = u.name; return ok({ note: mout(n) }); }
+    if (action === 'missionPhoto') { const n = (mnotes[p.date] || {})[p.siteId]; if (!n || !n.s1) return fail('사진이 없습니다.'); return ok({ dataUrl: n.s1.img }); }
+    if (action === 'tfDash') { const td = mdate(); const inP = dt => p.period === 'month' ? dt.slice(0, 7) === td.slice(0, 7) : dt === td; const out = { date: td, period: p.period === 'month' ? 'month' : 'day', prods: ['모바일','유심','인터넷','TV'] };
+      ['A','B'].forEach(tf => { const list = msites.filter(x => x.tf === tf && !x.del).map(x => { const sales = [0,0,0,0], goal = [0,0,0,0]; Object.keys(mnotes).filter(inP).forEach(dt => { const n = mnotes[dt][x.id]; if (!n) return; if (n.s3) n.s3.sales.forEach((v, i) => sales[i] += v); if (n.s2) n.s2.goal.forEach((v, i) => goal[i] += v); });
+          return Object.assign({}, x, { sales, goal, salesSum: sum4(sales), goalSum: sum4(goal), today: mout((mnotes[td] || {})[x.id]) }); }).sort((a, b) => b.salesSum - a.salesSum);
+        const total = [0,0,0,0]; list.forEach(o => o.sales.forEach((v, i) => total[i] += v));
+        out[tf] = { sites: list, total, sum: sum4(total), goalSum: list.reduce((n, o) => n + o.goalSum, 0), done3: list.filter(o => o.today && o.today.done === 3).length, started: list.filter(o => o.today && o.today.done).length }; });
+      const sa = acts.filter(a => a.seg === '소상공인' && inP(String(a.date || a.at || '').slice(0, 10))); const cnt = {}; sa.forEach(a => { cnt[a.type] = (cnt[a.type] || 0) + 1; cnt[a.result] = (cnt[a.result] || 0) + 1; });
+      out.S = { count: sa.length, cnt, people: new Set(sa.map(a => a.emp)).size, items: sa.slice(0, 50).map(a => ({ at: String(a.at || '').slice(5, 16).replace('T', ' '), place: a.place || a.target || '', region: a.region || '', name: a.name || '', type: a.type, result: a.result, memo: a.memo || '' })) };
+      return ok(out); }
     if (action === 'bobSubmit') {
       const pre = { mit: 'MIT', smb: 'SMB' }[p.cat]; if (!pre) return fail('접수 종류를 선택하세요.');
       if (!/^0\d{8,10}$/.test(String(p.repTel || '').replace(/\D/g, ''))) return fail('보고자(추천자) 연락처를 입력하세요.');

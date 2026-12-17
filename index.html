@@ -71,7 +71,28 @@ header.top .u{font-size:12px;color:rgba(255,255,255,.7);text-align:right;line-he
 main{padding:16px 12px 104px}
 nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;background:none;border:0;border-top:3px solid transparent;padding:8px 0 10px;font-size:12px;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
-nav.tabs button .ic{font-size:18px;line-height:1}
+nav.tabs button .ic{font-size:18px;line-height:1;height:22px;display:inline-flex;align-items:center}
+.bobic{display:block}
+.fab{position:fixed;right:max(14px,calc(50% - 266px));bottom:calc(72px + env(safe-area-inset-bottom));z-index:31;height:48px;padding:0 16px 0 13px;border-radius:24px;border:0;background:#000;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.fab svg{color:var(--green)}
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.qbtns a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:76px;border:1px solid var(--ink);border-radius:var(--r);text-decoration:none;color:var(--ink);font-weight:800;font-size:15px;background:#fff}
+.qbtns a.pri{background:#000;color:#fff;border-color:#000}.qbtns a small{font-weight:600;font-size:12px;opacity:.75}
+.qwho{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-top:8px;background:var(--soft)}
+.qwho b{font-size:16px}
+@keyframes slinL{from{transform:translateX(44px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes slinR{from{transform:translateX(-44px);opacity:.35}to{transform:none;opacity:1}}
+.slin-l{animation:slinL .22s ease-out}.slin-r{animation:slinR .22s ease-out}
+.sumrow.flt button{background:none;border:0;border-right:1px solid var(--line);padding:12px 4px;text-align:center;cursor:pointer;font:inherit;color:var(--mute)}
+.sumrow.flt button:last-child{border-right:0}.sumrow.flt button b{display:block;font-size:22px;color:var(--ink);line-height:1.2}
+.sumrow.flt button span{font-size:12px;font-weight:700}
+.sumrow.flt button.on{background:#000;color:var(--green)}.sumrow.flt button.on b{color:#fff}
+.mstate{font-size:15px!important}.mprog.done b{color:var(--green)}
+.rpt{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.55;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0;max-height:52vh;overflow:auto;user-select:text;-webkit-user-select:text}
+.siteacts{display:flex;gap:8px;margin:8px 0 4px}.siteacts .btn{flex:1}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.sopts{margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
+#sOpts,#qKind{flex-wrap:wrap;overflow:visible}
 nav.tabs button.on{color:var(--ink);border-top-color:var(--green)}
 .card{background:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--line);position:relative}
 .h2{font-size:24px;font-weight:700;line-height:1.25;margin:4px 2px 12px;color:var(--ink)}
@@ -398,9 +419,10 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
       <button data-tab="atf" class="on"><span class="ic tfic">A</span>A-TF</button>
       <button data-tab="btf"><span class="ic tfic">B</span>B-TF</button>
       <button data-tab="radar"><span class="ic tfic">S</span>S-TF</button>
-      <button data-tab="bob"><span class="ic">◆</span>BOB</button>
+      <button data-tab="bob"><span class="ic"><svg class="bobic" viewBox="-1 0 35 24" width="30" height="21" aria-hidden="true"><g transform="translate(1.5 .5) rotate(-16 10 15)"><path d="M2.5 3h6.2l.7 5.6 6.4 2.6c1.6.7 2.4 1.9 2.4 3.3v.9H2.5z" fill="currentColor"/><path d="M9.6 9.9l-1.4 1.6M12 10.9l-1.4 1.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M2 17.2h16.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.5 17.6v2M9 17.6v2M13.5 17.6v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path d="M20.5 5.5q1.6-.6 2.6.3M19.8 9.5h2.6M20.3 13.4q1.4.7 2.6-.1" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round"/><circle cx="28.3" cy="9.5" r="4.9" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M28.3 7l2 1.45-.76 2.35h-2.48L26.3 8.45z" fill="currentColor"/><path d="M28.3 7V4.7M30.3 8.45l2.1-.75M29.54 10.8l1.3 1.8M27.06 10.8l-1.3 1.8M26.3 8.45l-2.1-.75" stroke="currentColor" stroke-width="1"/></svg></span>BOB</button>
       <button data-tab="dash"><span class="ic">▤</span>대시보드</button>
     </nav>
+    <button class="fab" id="fab" aria-label="문의하기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>문의</span></button>
   </section>
 </div>
 
@@ -553,6 +575,35 @@ function show(st, fromPop){
   else if (st.v === 'bobDone') renderBobDone(st);
 }
 function go(tab){ if (S.navState && S.navState.v === 'tab' && S.navState.tab === tab) { show({ v: 'tab', tab }, true); return; } show({ v: 'tab', tab }); }
+/* 탭 사이 좌우 스와이프: 왼쪽으로 밀면 다음 탭(A→B→S→BOB→대시보드), 오른쪽으로 밀면 이전 탭 */
+const TAB_ORDER = ['atf', 'btf', 'radar', 'bob', 'dash'];
+function slideTo(tab, dir){ go(tab); const v = $('#v-' + tab); if (!v) return; v.classList.remove('slin-l', 'slin-r'); void v.offsetWidth; v.classList.add(dir > 0 ? 'slin-l' : 'slin-r'); setTimeout(() => v.classList.remove('slin-l', 'slin-r'), 300); }
+function initSwipe(){
+  const m = $('main'); if (!m || m._sw) return; m._sw = true; let sx = 0, sy = 0, st = 0, ok = false;
+  m.addEventListener('touchstart', e => { const t = e.touches[0];
+    ok = e.touches.length === 1 && S.navState && S.navState.v === 'tab' && $('#modal').classList.contains('hidden') && !e.target.closest('input,textarea,select,.chips,.apick,.map,table,[data-noswipe]');
+    sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+  m.addEventListener('touchend', e => { if (!ok) return; ok = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - st > 800) return;
+    const i = TAB_ORDER.indexOf(S.tab), j = i + (dx < 0 ? 1 : -1); if (i < 0 || j < 0 || j >= TAB_ORDER.length) return;
+    slideTo(TAB_ORDER[j], dx < 0 ? 1 : -1); }, { passive: true });
+}
+initSwipe();
+/* 문의: 맹진호(경기남부 고객기획팀)에게 전화·문자 */
+const QNA = { name: '맹진호', team: '경기남부 고객기획팀', tel: '01057903453', disp: '010-5790-3453' };
+function openQna(){
+  const body = () => { const t = ($('#qTxt') && $('#qTxt').value.trim()) || ''; const k = ($('#qKind .chip.on') || {}).dataset; return `[영업 AX 문의${k && k.v ? ' · ' + k.v : ''}] ${S.user ? S.user.name + ' ' : ''}${t}`.trim(); };
+  modal(`<h3>문의하기</h3>
+    <div class="qwho"><b>${esc(QNA.name)}</b> <span class="muted">${esc(QNA.team)}</span><div class="muted">${esc(QNA.disp)}</div></div>
+    <div class="field mt12"><label>문의 유형</label><div class="chips" id="qKind">${['사용 방법', '오류 신고', '기능 제안', '기타'].map((x, i) => `<button class="chip ${i ? '' : 'on'}" data-v="${x}">${x}</button>`).join('')}</div></div>
+    <div class="field"><label>문의 내용 <span class="muted">(문자에 자동으로 들어갑니다)</span></label><textarea id="qTxt" rows="3" placeholder="예: Site 등록이 안 돼요"></textarea></div>
+    <div class="qbtns"><a class="pri" id="qCall" href="tel:${QNA.tel}">전화 문의<small>${esc(QNA.disp)}</small></a><a id="qSms" href="#">문자 문의<small>내용 담아 보내기</small></a></div>
+    <button class="btn ghost mt12" data-close>닫기</button>`);
+  const upd = () => { $('#qSms').href = `sms:${QNA.tel}?body=${encodeURIComponent(body())}`; };
+  $$('#qKind .chip').forEach(c => c.onclick = () => { $$('#qKind .chip').forEach(x => x.classList.toggle('on', x === c)); upd(); });
+  $('#qTxt').oninput = upd; upd();
+}
+if ($('#fab')) $('#fab').onclick = openQna;
 function openPlace(x, edit){ show({ v: 'place', place: x, edit: edit || null }); }
 function openSearch(){ show({ v: 'search' }); }
 function goBack(){ history.back(); }
@@ -588,60 +639,43 @@ function sortItems(list, key){
 }
 async function renderRadar(){
   const v = $('#v-radar'); const r = S.radar;
-  r.seg = '소상공인'; // S-TF는 소상공인만
+  r.seg = '소상공인'; r.kind = r.kind || 'all';
   if (!r.sort || !(SORTS[r.seg] || []).concat(SORTS.common).some(x => x[0] === r.sort)) r.sort = DEFAULT_SORT[r.seg];
   v.innerHTML = `
     ${pushBanner()}
-    ${tfHead('S', '소상공인')}
-    ${cityChips('rCity', r.region, `<button class="chip xtra ${r.menuit ? 'on' : ''}" id="rMenuit">메뉴잇</button>`)}
-    <div class="toolbar mt12">
+    ${tfHead('S')}
+    ${cityChips('rCity', r.region)}
+    <div id="rSum" class="mt12"></div>
+    <div class="toolbar">
       <input class="inp" id="rQ" placeholder="이름·동·주소 검색" value="${esc(r.q)}">
-      <div class="seg2 mini ${r.menuit ? 'hidden' : ''}" id="rView"><button data-v="list" class="${r.view!=='map'?'on':''}">목록</button><button data-v="map" class="${r.view==='map'?'on':''}">지도</button></div>
+      <div class="seg2 mini" id="rView"><button data-v="list" class="${r.view!=='map'?'on':''}">목록</button><button data-v="map" class="${r.view==='map'?'on':''}">지도</button></div>
     </div>
-    <button class="sortbtn ${r.menuit ? 'hidden' : ''}" id="rSort">정렬: <b>${esc(sortLabel(r.seg, r.sort))}</b> ▾</button>
-    <div id="rSum"></div>
+    <button class="sortbtn" id="rSort">정렬: <b>${esc(sortLabel(r.seg, r.sort))}</b> ▾</button>
     <div id="rList"><div class="spinner"></div></div>`;
   bindPushBanner();
   $$('#rCity .chip[data-v]').forEach(b => b.onclick = () => { r.region = b.dataset.v; r.page = 1; renderRadar(); });
-  $('#rMenuit').onclick = () => { r.menuit = !r.menuit; r.q = ''; renderRadar(); };
-  if (r.menuit) { $$('#rCity .chip[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === r.region)); drawMenuit(); return; }
-  $$('#rSeg .chip').forEach(b => b.onclick = () => { r.seg = b.dataset.v; r.q = ''; r.page = 1; r.sort = DEFAULT_SORT[r.seg]; renderRadar(); });
   $$('#rView button').forEach(b => b.onclick = () => { r.view = b.dataset.v; $$('#rView button').forEach(x => x.classList.toggle('on', x === b)); drawTargets(); });
   $('#rSort').onclick = openSortSheet;
   let qh; $('#rQ').oninput = e => { clearTimeout(qh); qh = setTimeout(() => { r.q = e.target.value.trim(); r.page = 1; drawTargets(); }, 250); };
-  const key = r.seg + '|' + r.region;
+  const key = 'S|' + r.region;
   if (S.tcache && S.tcache.key === key && Date.now() - S.tcache.at < 60000) { drawTargets(); return; }
-  try { const d = await call('targets', { seg: r.seg, region: r.region }); S.tcache = { key, at: Date.now(), items: d.items, updated: d.updated }; drawTargets(); }
-  catch(e){ $('#rList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
-}
-/* S-TF 메뉴잇 사용 매장 (맹쌤 제공 목록) */
-async function drawMenuit(){
-  const r = S.radar;
-  $('#rQ').oninput = e => { r.q = e.target.value.trim(); paint(); };
-  function paint(){
-    const all = (S.mcache && S.mcache.items) || [];
-    const list = r.q ? all.filter(x => (x.name + ' ' + x.addr + ' ' + x.note).includes(r.q)) : all;
-    $('#rSum').innerHTML = `<div class="sumrow" style="grid-template-columns:repeat(2,1fr)"><div><b>${all.length}</b><span>메뉴잇 매장</span></div><div><b>${all.filter(x => x.conf === '확정').length}</b><span>설치 확정</span></div></div>`;
-    $('#rList').innerHTML = list.length ? list.map((x, i) => `<div class="card deco"><div class="trow"><div class="tmain">
-        <div><span class="pill">${esc(x.region)}시</span> <span class="pill ${x.conf === '확정' ? 'st-신규' : ''}">${esc(x.conf || '')}</span></div>
-        <div class="tname">${esc(x.name)}</div><div class="sub">${esc(x.addr || '위치 미확인')}</div>${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}
-        <div class="acts"><button class="btn sm" data-mi="${i}">활동 기록</button>${x.link ? `<a class="btn ghost sm" href="${esc(x.link)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">근거 보기</a>` : ''}</div>
-      </div></div></div>`).join('') : '<div class="empty">메뉴잇 매장이 없습니다.</div>';
-    $$('#rList [data-mi]').forEach(b => b.onclick = () => { const x = list[Number(b.dataset.mi)];
-      if (!x.id) { toast('위치를 찾지 못한 매장입니다. 검색으로 찾아 기록하세요.'); openSearch(); return; }
-      openPlace({ id: x.id, src: 'kakao', name: x.name, addr: x.addr, road: x.addr, lat: x.lat, lng: x.lng, seg: '소상공인', region: x.region, category: '메뉴잇', saved: false }); });
-  }
-  if (S.mcache && S.mcache.region === r.region && Date.now() - S.mcache.at < 60000) { paint(); return; }
-  try { const d = await call('menuit', { region: r.region }); S.mcache = { region: r.region, at: Date.now(), items: d.items }; paint(); }
-  catch(e){ $('#rList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  try {
+    const [d, m] = await Promise.all([call('targets', { seg: '소상공인', region: r.region }), call('menuit', { region: r.region }).catch(() => ({ items: [] }))]);
+    const job = d.items.filter(t => (t.tags || []).includes('구인 중')).map(t => Object.assign(t, { kind: 'job' }));
+    const mi = (m.items || []).map((x, i) => ({ id: x.id || 'MI' + i, noLoc: !x.id, kind: 'menuit', seg: '소상공인', name: x.name, region: x.region, dong: '', addr: x.addr || '', road: '', lat: x.lat, lng: x.lng,
+      sub: '메뉴잇', tags: ['메뉴잇'], note: x.note || '', conf: x.conf || '', link: x.link || '', year: '', acts: x.acts || 0, last: x.last || '', lastType: x.lastType || '', lastResult: x.lastResult || '' }));
+    S.tcache = { key, at: Date.now(), items: job.concat(mi), updated: d.updated }; drawTargets();
+  } catch(e){ $('#rList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 function openSortSheet(){
   const r = S.radar; const opts = (SORTS[r.seg] || []).concat(SORTS.common);
   modal(`<h3>정렬</h3><div class="sortlist">${opts.map(o => `<button class="sortopt ${r.sort===o[0]?'on':''}" data-v="${o[0]}">${esc(o[1])}${r.sort===o[0]?' ✓':''}</button>`).join('')}</div><button class="btn ghost mt12" data-close>닫기</button>`);
   $$('#modalBody .sortopt').forEach(b => b.onclick = () => { r.sort = b.dataset.v; r.page = 1; closeModal(); $('#rSort').innerHTML = `정렬: <b>${esc(sortLabel(r.seg, r.sort))}</b> ▾`; drawTargets(); });
 }
+const SKIND = [['all', '전체'], ['job', '구인 매장'], ['menuit', '메뉴잇 매장'], ['acted', '활동한 곳']];
+const skindOk = (t, k) => k === 'all' || (k === 'acted' ? t.acts > 0 : t.kind === k);
 function filteredTargets(){
-  const r = S.radar; let list = (S.tcache && S.tcache.items) || [];
+  const r = S.radar; let list = ((S.tcache && S.tcache.items) || []).filter(t => skindOk(t, r.kind || 'all'));
   if (r.q) list = list.filter(a => (a.name + ' ' + (a.dong||'') + ' ' + (a.addr||'') + ' ' + (a.road||'') + ' ' + (a.sub||'')).includes(r.q));
   return sortItems(list, r.sort);
 }
@@ -651,8 +685,10 @@ function drawTargets(){
   const box = (n, l) => `<div><b>${typeof n === 'number' ? (n >= 10000 ? (n/10000).toFixed(1) + '만' : n.toLocaleString()) : n}</b><span>${l}</span></div>`;
   const sum = r.seg === '아파트' ? [box(all.length,'단지'), box(all.reduce((n,a) => n + (a.size||0), 0),'세대'), box(visited,'활동한 곳'), box(all.length - visited,'활동 없음')]
     : r.seg === '빌라/연립' ? [box(all.length,'건물'), box(all.filter(a => a.sub === '연립').length,'연립'), box(visited,'활동한 곳'), box(all.length - visited,'활동 없음')]
-    : [box(all.length,'매장'), box(all.filter(a => a.tags.includes('구인 중')).length,'구인 중'), box(all.filter(a => a.tags.includes('신규 개업')).length,'신규 개업'), box(visited,'활동한 곳')];
-  $('#rSum').innerHTML = `<div class="sumrow">${sum.join('')}</div>`;
+    : null;
+  if (sum) $('#rSum').innerHTML = `<div class="sumrow">${sum.join('')}</div>`;
+  else { $('#rSum').innerHTML = `<div class="sumrow flt" id="rKind">${SKIND.map(k => `<button class="${(r.kind || 'all') === k[0] ? 'on' : ''}" data-k="${k[0]}"><b>${all.filter(t => skindOk(t, k[0])).length}</b><span>${k[1]}</span></button>`).join('')}</div>`;
+    $$('#rKind button').forEach(b => b.onclick = () => { r.kind = b.dataset.k; r.page = 1; drawTargets(); }); }
   if (!all.length) { $('#rList').innerHTML = `<div class="empty">아직 목록이 없습니다.<br><span class="muted">매일 새벽 공공데이터로 자동 갱신됩니다. 관리자는 시트 메뉴 "AX 앱"에서 바로 갱신할 수 있습니다.</span></div>` + searchLink(); bindSearchLink(); return; }
   if (r.view === 'map') { drawTargetMap(list); return; }
   const shown = list.slice(0, r.page * 30);
@@ -660,26 +696,30 @@ function drawTargets(){
     + (list.length > shown.length ? `<button class="btn ghost mt8" id="rMore">더 보기 (${list.length - shown.length}곳 남음)</button>` : '')
     + searchLink()
     + (S.tcache.updated ? `<div class="muted mt12" style="text-align:center">공공데이터 기준 · ${esc(S.tcache.updated)} 갱신</div>` : '');
-  $$('#rList .tcard').forEach(c => c.onclick = () => { const t = all.find(x => x.id === c.dataset.id); if (t) openPlace(targetToPlace(t)); });
+  $$('#rList .tcard').forEach(c => c.onclick = () => { const t = all.find(x => x.id === c.dataset.id); if (!t) return;
+    if (t.noLoc) { toast('위치를 찾지 못한 매장입니다. 검색으로 찾아 기록하세요.'); openSearch(); return; } openPlace(targetToPlace(t)); });
+  $$('#rList [data-link]').forEach(a => a.onclick = e => e.stopPropagation());
   if ($('#rMore')) $('#rMore').onclick = () => { r.page++; drawTargets(); };
   bindSearchLink();
 }
 function searchLink(){ return `<button class="linkbtn2 mt12" id="rSearch" style="display:block;margin:12px auto 0">목록에 없는 건물·가게 검색해서 기록 ›</button>`; }
 function bindSearchLink(){ const b = $('#rSearch'); if (b) b.onclick = openSearch; }
-function targetToPlace(t){ return { id: t.id, src: t.seg === '아파트' ? 'apt' : t.seg === '빌라/연립' ? 'villa' : 'shop', name: t.name, addr: t.addr, road: t.road, lat: t.lat, lng: t.lng, seg: t.seg, region: t.region, category: t.sub || t.seg, saved: false, t }; }
+function targetToPlace(t){ if (t.kind === 'menuit') return { id: t.id, src: 'kakao', name: t.name, addr: t.addr, road: t.addr, lat: t.lat, lng: t.lng, seg: '소상공인', region: t.region, category: '메뉴잇', saved: false };
+  return { id: t.id, src: t.seg === '아파트' ? 'apt' : t.seg === '빌라/연립' ? 'villa' : 'shop', name: t.name, addr: t.addr, road: t.road, lat: t.lat, lng: t.lng, seg: t.seg, region: t.region, category: t.sub || t.seg, saved: false, t }; }
 function targetFacts(t){
   if (t.seg === '아파트') return [t.size ? t.size.toLocaleString() + '세대' : '', t.year ? t.year.slice(0, 4) + '년 입주' : ''].filter(Boolean).join(' · ');
   if (t.seg === '빌라/연립') return [t.sub, t.year ? t.year + '년 준공' : '', t.trades ? '최근 2년 거래 ' + t.trades + '건' : ''].filter(Boolean).join(' · ');
-  return [t.sub, t.jobTitle ? '구인: ' + t.jobTitle : '', t.opened ? '개업 ' + t.opened : ''].filter(Boolean).join(' · ');
+  if (t.kind === 'menuit') return [t.conf ? '메뉴잇 ' + t.conf : '메뉴잇', t.note].filter(Boolean).join(' · ');
+  return [t.sub, t.jobTitle ? '구인: ' + t.jobTitle : ''].filter(Boolean).join(' · ');
 }
 function targetCard(t){
   return `<button class="card deco tcard plink" data-id="${esc(t.id)}">
     <div class="trow">
       <div class="tmain">
-        <div><span class="pill">${esc(t.region)}시</span>${(t.tags || []).filter(x => x !== t.sub || t.seg !== '빌라/연립').map(x => ` <span class="pill ${x==='구인 중'?'st-신규':''}">${esc(x)}</span>`).join('')}${t.seg === '빌라/연립' && t.sub ? ` <span class="pill">${esc(t.sub)}</span>` : ''}</div>
+        <div><span class="pill">${esc(t.region)}시</span>${(t.tags || []).filter(x => x !== t.sub || t.seg !== '빌라/연립').map(x => ` <span class="pill ${x==='구인 중'||x==='메뉴잇'?'st-신규':''}">${esc(x)}</span>`).join('')}${t.seg === '빌라/연립' && t.sub ? ` <span class="pill">${esc(t.sub)}</span>` : ''}</div>
         <div class="tname">${esc(t.name)}</div>
-        <div class="sub">${esc(t.road || t.addr || t.dong || '')}</div>
-        <div class="muted">${esc(targetFacts(t))}</div>
+        <div class="sub">${esc(t.road || t.addr || t.dong || (t.noLoc ? '위치 미확인' : ''))}</div>
+        <div class="muted">${esc(targetFacts(t))}</div>${t.link ? `<a class="linkbtn2" data-link href="${esc(t.link)}" target="_blank" rel="noopener" style="display:inline-block;margin:4px 0 0">근거 보기 ›</a>` : ''}
       </div>
       <div class="tacts ${t.acts ? '' : 'zero'}"><b>${t.acts}</b><span>활동</span></div>
     </div>
@@ -1064,7 +1104,11 @@ const TFS = { A: { key: 'atf', label: '아파트', unit: '단지' }, B: { key: '
 const MPRODS = ['M', 'U', 'I', 'T'];
 const MPNAME = ['모바일', '유심', '인터넷', 'TV'];
 const MSTEPS = ['스케줄 업로드', '복기 & 목표', '마감 실적'];
-function tfHead(tf, label){ return `<div class="tfhead"><span class="badge">${tf}-TF</span><div class="h2">${esc(label)}</div></div>`; }
+const SITE_OPTS = ['2P-GiGA', '특등급', '싱크대', '스피커', 'Cat.6', 'GiGA허브', '환기필터', '기타'];
+/** 오늘 미션 완료 여부 — A-TF는 3단계 모두, B-TF는 실적·특이사항 입력 */
+function msDone(t, tf){ if (!t) return false; if (typeof t.complete === 'boolean') return t.complete; return tf === 'B' ? !!t.step3 : t.done === 3; }
+function msSteps(tf){ return tf === 'B' ? [[3, '실적 & 특이사항']] : MSTEPS.map((s, i) => [i + 1, s]); }
+function tfHead(tf){ return `<div class="tfhead"><span class="badge">${tf}-TF</span></div>`; }
 function todayKo(d){ d = d || new Date(); return `${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; }
 const sum4 = a => (a || []).reduce((x, y) => x + (Number(y) || 0), 0);
 /** MUIT 표기: "10 = 3 / 3 / 1 / 3" (합계 = M / U / I / T) */
@@ -1073,7 +1117,7 @@ function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pa
 function mdShort(s){ return s ? Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10)) : ''; }
 async function renderTF(tf){
   const T = TFS[tf], st = S.tf[tf], v = $('#v-' + T.key);
-  v.innerHTML = `${pushBanner()}${tfHead(tf, T.label)}
+  v.innerHTML = `${pushBanner()}${tfHead(tf)}
     ${cityChips('tfCity' + tf, st.region, `<button class="chip xtra ${st.ended ? 'on' : ''}" id="tfEnd${tf}">종료 Site</button>`)}
     <div id="tfSum${tf}" class="mt12"></div>
     <div class="toolbar"><input class="inp" id="tfQ${tf}" placeholder="${T.unit}·대리점·영업자 검색" value="${esc(st.q)}"><button class="btn sm" id="tfAdd${tf}">＋ 운영 Site 등록</button></div>
@@ -1095,7 +1139,7 @@ function drawSites(tf){
     $('#tfSum' + tf).innerHTML = `<div class="sumrow" style="grid-template-columns:1fr"><div><b>${all.length}</b><span>종료 Site</span></div></div>`;
     box.innerHTML = list.length ? list.map(siteCard).join('') : '<div class="empty">종료된 Site가 없습니다.</div>';
   } else {
-    const done3 = all.filter(x => x.today && x.today.done === 3).length, started = all.filter(x => x.today && x.today.done).length;
+    const done3 = all.filter(x => msDone(x.today, tf)).length, started = all.filter(x => x.today && x.today.done).length;
     const sales = [0, 0, 0, 0]; all.forEach(x => { if (x.today && x.today.step3) x.today.step3.sales.forEach((n, i) => sales[i] += n); });
     $('#tfSum' + tf).innerHTML = `<div class="sumrow" style="grid-template-columns:1fr 1fr 1fr"><div><b>${all.length}</b><span>운영 Site</span></div><div><b>${done3}</b><span>미션 완료</span></div><div><b>${started - done3}</b><span>진행 중</span></div></div>
       <div class="muitbar"><span>오늘 실적 (MUIT)</span><b>${muit(sales)}</b></div>`;
@@ -1107,12 +1151,13 @@ function drawSites(tf){
 }
 function siteCard(x){
   const t = x.today, n = t ? t.done : 0, ph = x.phase || 'active';
-  const right = ph === 'active' ? `<div class="mprog p${n}"><b>${n}/3</b><span>오늘</span></div>` : `<div class="mprog"><b style="font-size:16px">${ph === 'ended' ? '종료' : '예정'}</b><span>${ph === 'ended' ? mdShort(x.end) : mdShort(x.start) + ' 시작'}</span></div>`;
+  const fin = msDone(t, x.tf);
+  const right = ph === 'active' ? `<div class="mprog ${fin ? 'done p3' : ''}"><b class="mstate">${fin ? '완료' : '진행 중'}</b><span>오늘</span></div>` : `<div class="mprog"><b style="font-size:16px">${ph === 'ended' ? '종료' : '예정'}</b><span>${ph === 'ended' ? mdShort(x.end) : mdShort(x.start) + ' 시작'}</span></div>`;
   return `<button class="card deco msite ${ph !== 'active' ? 'dim' : ''}" data-id="${esc(x.id)}"><div class="trow"><div class="tmain">
-      <div><span class="pill">${esc(x.region)}시</span>${x.start ? ` <span class="pill">${mdShort(x.start)}~${mdShort(x.end)}</span>` : ''}</div>
+      <div><span class="pill">${esc(x.region)}시</span>${x.start ? ` <span class="pill">${mdShort(x.start)}~${mdShort(x.end)}</span>` : ''}${x.kind ? ` <span class="pill">${esc(x.kind)}</span>` : ''}</div>
       <div class="tname">${esc(x.name)}</div>
       <div class="sub">${esc([x.agency, x.player].filter(Boolean).join(' · '))}</div>
-      ${ph === 'active' ? `<div class="sdots">${MSTEPS.map((s, i) => `<span class="sdot ${t && t['step' + (i+1)] ? 'on' : ''}">${i+1} ${esc(s)}</span>`).join('')}</div>
+      ${ph === 'active' ? `${x.tf === 'A' ? `<div class="sdots">${MSTEPS.map((s, i) => `<span class="sdot ${t && t['step' + (i+1)] ? 'on' : ''}">${i+1} ${esc(s)}</span>`).join('')}</div>` : ''}
       ${t && t.step3 ? `<div class="muted mt8">오늘 실적 (MUIT) <b style="color:var(--ink)">${muit(t.step3.sales)}</b></div>` : t && t.step2 ? `<div class="muted mt8">오늘 목표 (MUIT) ${muit(t.step2.goal)}</div>` : ''}` : ''}
     </div>${right}</div></button>`;
 }
@@ -1120,20 +1165,28 @@ function siteCard(x){
 function loadApts(){ if (!S.aptList) S.aptList = call('targets', { seg: '아파트', region: '' }).then(d => d.items).catch(e => { S.aptList = null; return []; }); return S.aptList; }
 /* 운영 Site 등록·수정 — 누구나 등록, 수정·삭제는 등록한 사람과 관리자 */
 function siteSheet(tf, cur){
-  const T = TFS[tf]; const today = ymd(new Date()); const plus30 = ymd(new Date(Date.now() + 30 * 864e5));
-  const f = Object.assign({ name: '', region: S.tf[tf].region || '', addr: '', placeId: '', agency: '', player: S.user.name, start: today, end: plus30 }, cur || {});
+  const T = TFS[tf];
+  const f = Object.assign({ name: '', region: S.tf[tf].region || '', addr: '', placeId: '', agency: '', player: S.user.name, start: '', end: '', kind: '', opts: [], hh: '', goal: [0, 0, 0, 0] }, cur || {});
+  f.opts = (f.opts || []).slice(); f.goal = (f.goal || [0, 0, 0, 0]).slice();
   modal(`<h3>${cur ? '운영 Site 수정' : '운영 Site 등록'}</h3>
     <div class="field"><label>${T.unit} 이름<span class="req">*</span></label><input class="inp" id="sName" value="${esc(f.name)}" placeholder="${tf === 'A' ? '단지 이름 일부를 입력하세요' : '예: 리치안 오피스텔'}" autocomplete="off"><div id="sPick"></div></div>
-    <div class="field"><label>시<span class="req">*</span></label><div class="chips" id="sCity">${CITIES.slice(1).map(c => `<button class="chip ${f.region===c[0]?'on':''}" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></div>
+    <div class="field"><label>운영 시<span class="req">*</span></label><div class="chips" id="sCity">${CITIES.slice(1).map(c => `<button class="chip ${f.region===c[0]?'on':''}" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></div>
     <div class="field"><label>운영기간<span class="req">*</span></label><div class="drange"><input class="inp" type="date" id="sStart" value="${esc(f.start)}"><span>~</span><input class="inp" type="date" id="sEnd" value="${esc(f.end)}"></div></div>
-    <div class="field"><label>주소</label><input class="inp" id="sAddr" value="${esc(f.addr)}" placeholder="도로명 또는 지번"></div>
-    <div class="field"><label>영업 대리점</label><input class="inp" id="sAg" value="${esc(f.agency)}" placeholder="예: 한마음"></div>
+    <div class="field"><label>영업 대리점<span class="req">*</span></label><input class="inp" id="sAg" value="${esc(f.agency)}" placeholder="예: 케이온정보"></div>
     <div class="field"><label>영업자<span class="req">*</span></label><input class="inp" id="sPl" value="${esc(f.player)}"></div>
-    <div class="acts"><button class="btn ghost" data-close>취소</button><button class="btn" id="sSave">${cur ? '저장' : '등록'}</button></div>
-    ${cur ? '<button class="linkbtn2 mt12" id="sDel" style="display:block;margin:12px auto 0;color:var(--err)">이 Site 삭제</button>' : ''}`);
+    <div class="field"><label>유형</label><div class="chips" id="sKind">${['신축', '기축'].map(k => `<button class="chip ${f.kind===k?'on':''}" data-v="${k}">${k}</button>`).join('')}</div>
+      <div id="sOptsBox" class="sopts ${f.kind === '기축' ? '' : 'hidden'}"><div class="muted" style="margin-bottom:6px">기축 항목 (여러 개 선택)</div><div class="chips" id="sOpts">${SITE_OPTS.map(o => `<button class="chip ${f.opts.includes(o)?'on':''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div></div>
+    <div class="field"><label>영업 세대수</label><input class="inp" type="number" inputmode="numeric" id="sHh" value="${esc(f.hh || '')}" placeholder="${tf === 'A' ? '단지를 고르면 자동 입력' : '예: 26'}"></div>
+    <div class="field"><label>기간 목표 (M/U/I/T)</label><div class="pgrid" id="sGoal">${MPRODS.map((p, i) => stepper('sg' + i, f.goal[i])).join('')}</div></div>
+    <div class="field"><label>주소</label><input class="inp" id="sAddr" value="${esc(f.addr)}" placeholder="도로명 또는 지번"></div>
+    <div class="acts"><button class="btn ghost" data-close>취소</button><button class="btn" id="sSave">등록</button></div>`);
   $$('#sCity .chip').forEach(b => b.onclick = () => { f.region = b.dataset.v; $$('#sCity .chip').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#sKind .chip').forEach(b => b.onclick = () => { f.kind = f.kind === b.dataset.v ? '' : b.dataset.v; $$('#sKind .chip').forEach(x => x.classList.toggle('on', x.dataset.v === f.kind)); $('#sOptsBox').classList.toggle('hidden', f.kind !== '기축'); });
+  $$('#sOpts .chip').forEach(b => b.onclick = () => { const o = b.dataset.v, i = f.opts.indexOf(o); if (i >= 0) f.opts.splice(i, 1); else f.opts.push(o); b.classList.toggle('on', i < 0); });
+  $$('#sGoal [data-for]').forEach(b => b.onclick = () => { const el = $('#' + b.dataset.for); el.value = Math.max(0, (parseInt(el.value, 10) || 0) + Number(b.dataset.d)); el.closest('.pcell').classList.toggle('on', Number(el.value) > 0); });
+  $$('#sGoal input').forEach(el => el.oninput = () => el.closest('.pcell').classList.toggle('on', Number(el.value) > 0));
   if (tf === 'A') {
-    let apts = null; loadApts().then(a => { apts = a; if ($('#sName') && $('#sName').value.trim()) pick(); });
+    let apts = null; loadApts().then(a => { apts = a; if ($('#sName') && $('#sName').value.trim() && !cur) pick(); });
     const pick = () => {
       const q = $('#sName').value.trim();
       if (!q) { $('#sPick').innerHTML = ''; return; }
@@ -1141,40 +1194,51 @@ function siteSheet(tf, cur){
       const hit = apts.filter(a => (a.name + ' ' + (a.dong || '') + ' ' + (a.road || '')).includes(q)).slice(0, 30);
       $('#sPick').innerHTML = hit.length ? `<div class="apick">${hit.map(a => `<button type="button" data-id="${esc(a.id)}">${esc(a.name)}<span>${esc(a.region)}시 · ${esc(a.road || a.addr || '')}${a.size ? ' · ' + a.size + '세대' : ''}</span></button>`).join('')}</div>` : '<div class="apick"><div class="muted" style="padding:10px 12px">목록에 없습니다. 이름을 그대로 등록할 수 있습니다.</div></div>';
       $$('#sPick button').forEach(b => b.onclick = () => { const a = apts.find(x => x.id === b.dataset.id); f.region = a.region; f.placeId = a.id;
-        $('#sName').value = a.name; $('#sAddr').value = a.road || a.addr || ''; $$('#sCity .chip').forEach(x => x.classList.toggle('on', x.dataset.v === a.region)); $('#sPick').innerHTML = ''; });
+        $('#sName').value = a.name; $('#sAddr').value = a.road || a.addr || ''; if (a.size) $('#sHh').value = a.size;
+        $$('#sCity .chip').forEach(x => x.classList.toggle('on', x.dataset.v === a.region)); $('#sPick').innerHTML = ''; });
     };
     $('#sName').oninput = () => { f.placeId = ''; pick(); };
   }
   $('#sSave').onclick = async () => {
+    const p = { tf, id: cur ? cur.id : '', name: $('#sName').value.trim(), region: f.region, start: $('#sStart').value, end: $('#sEnd').value, addr: $('#sAddr').value.trim(), placeId: f.placeId,
+      agency: $('#sAg').value.trim(), player: $('#sPl').value.trim(), kind: f.kind, opts: f.kind === '기축' ? f.opts : [], hh: Number($('#sHh').value) || 0, goal: [0, 1, 2, 3].map(i => Math.max(0, parseInt($('#sg' + i).value, 10) || 0)) };
+    const miss = !p.name ? T.unit + ' 이름을 입력하세요.' : !p.region ? '운영 시를 선택하세요.' : !p.start || !p.end ? '운영기간을 입력하세요.' : !p.agency ? '영업 대리점을 입력하세요.' : !p.player ? '영업자를 입력하세요.' : '';
+    if (miss) { toast(miss); return; }
+    if (p.start > p.end) { toast('종료일이 시작일보다 빠릅니다.'); return; }
     const b = $('#sSave'); b.disabled = true;
     try {
-      const p = { tf, id: cur ? cur.id : '', name: $('#sName').value.trim(), region: f.region, start: $('#sStart').value, end: $('#sEnd').value, addr: $('#sAddr').value.trim(), placeId: f.placeId, agency: $('#sAg').value.trim(), player: $('#sPl').value.trim() };
-      const r = await call('saveSite', p); closeModal(); toast(cur ? '저장했습니다.' : '등록했습니다.');
+      const r = await call('saveSite', p); closeModal(); toast(cur ? '수정했습니다.' : '등록했습니다.');
       if (cur) renderMission(S.navState); else setTimeout(() => show({ v: 'mission', tf, id: r.id }), 80);
     } catch(e){ toast(e.message, 3000); b.disabled = false; }
   };
-  if ($('#sDel')) $('#sDel').onclick = async () => {
-    if (!confirm(`"${f.name}" Site를 삭제할까요? 미션 기록은 남습니다.`)) return;
-    try { await call('deleteSite', { id: cur.id }); closeModal(); toast('삭제했습니다.'); setTimeout(() => go(T.key), 80); } catch(e){ toast(e.message); }
-  };
+}
+function deleteSiteAsk(x){
+  if (!confirm(`"${x.name}" Site를 삭제할까요? 미션 기록은 남습니다.`)) return;
+  call('deleteSite', { id: x.id }).then(() => { toast('삭제했습니다.'); go(TFS[x.tf].key); }).catch(e => toast(e.message));
 }
 /* 오늘의 미션 */
 async function renderMission(st){
   const v = $('#v-sub');
-  if (!S.ms || S.ms.id !== st.id) { S.ms = { id: st.id, open: 0, data: null }; v.innerHTML = '<div class="spinner"></div>'; }
-  try { S.ms.data = await call('mission', { siteId: st.id }); } catch(e){ v.innerHTML = `<button class="back" id="mBack">‹ 뒤로</button><div class="empty">${esc(e.message)}</div>`; $('#mBack').onclick = goBack; return; }
+  if (!S.ms || S.ms.id !== st.id) { S.ms = { id: st.id, open: st.tf === 'B' ? 3 : 0, data: null }; v.innerHTML = '<div class="spinner"></div>'; }
+  try { S.ms.data = await call('mission', { siteId: st.id }); if (S.ms.data.site.tf === 'B' && !S.ms.data.note) S.ms.open = 3; } catch(e){ v.innerHTML = `<button class="back" id="mBack">‹ 뒤로</button><div class="empty">${esc(e.message)}</div>`; $('#mBack').onclick = goBack; return; }
   drawMission(st);
 }
 function drawMission(st){
-  const v = $('#v-sub'), d = S.ms.data, x = d.site, n = d.note || {}, done = n.done || 0;
+  const v = $('#v-sub'), d = S.ms.data, x = d.site, n = d.note || {}, steps = msSteps(x.tf);
+  const done = steps.filter(sp => n['step' + sp[0]]).length;
+  const info = [x.region + '시', x.start ? mdShort(x.start) + '~' + mdShort(x.end) : '', x.agency, x.player, x.kind ? x.kind + (x.opts && x.opts.length ? '(' + x.opts.join('·') + ')' : '') : '', x.hh ? x.hh + '세대' : ''].filter(Boolean).join(' · ');
   v.innerHTML = `<button class="back" id="mBack">‹ 뒤로</button>
     <div class="tfhead"><span class="badge">${esc(x.tf)}-TF</span><div class="h2">${esc(x.name)}</div></div>
-    <div class="tfdesc">${esc([x.region + '시', x.start ? mdShort(x.start) + '~' + mdShort(x.end) : '', x.agency, x.player].filter(Boolean).join(' · '))}${x.canEdit ? ' · <button class="linkbtn2" id="mEdit" style="display:inline;margin:0">수정</button>' : ''}</div>
-    <div class="dayban"><b>${todayKo()}</b><span class="prog">완료 <em>${done}</em>/3</span></div>
-    ${MSTEPS.map((s, i) => stepCard(i + 1, s, n)).join('')}
+    <div class="tfdesc">${esc(info)}${x.goal && sum4(x.goal) ? `<br>기간 목표 (M/U/I/T) <b>${esc(x.goal.join(' / '))}</b>` : ''}</div>
+    ${x.canEdit ? '<div class="siteacts"><button class="btn ghost sm" id="mEdit">수정</button><button class="btn ghost sm danger" id="mDel">삭제</button></div>' : ''}
+    <div class="dayban"><b>${todayKo()}</b><span class="prog">${msDone(n.done ? n : null, x.tf) ? '<em>완료</em>' : `완료 <em>${done}</em>/${steps.length}`}</span></div>
+    ${steps.map(sp => stepCard(sp[0], sp[1], n)).join('')}
+    ${n.step3 ? '<button class="btn ghost mt12" id="mRpt">보고 문구 보기 · 복사</button>' : ''}
     <div style="height:16px"></div>`;
   $('#mBack').onclick = goBack;
   if ($('#mEdit')) $('#mEdit').onclick = () => siteSheet(x.tf, x);
+  if ($('#mDel')) $('#mDel').onclick = () => deleteSiteAsk(x);
+  if ($('#mRpt')) $('#mRpt').onclick = () => showReport(false);
   $$('#v-sub .stepc').forEach(b => b.onclick = () => { const k = Number(b.dataset.k); S.ms.open = S.ms.open === k ? 0 : k; drawMission(st); if (S.ms.open) setTimeout(() => { const f = $('#stepf'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); });
   if (S.ms.open) bindStep(S.ms.open, st);
 }
@@ -1182,7 +1246,9 @@ function stepCard(k, title, n){
   const data = n['step' + k], open = S.ms.open === k;
   let meta = '';
   if (data) meta = k === 1 ? `${esc(data.at)} 업로드` : k === 2 ? `목표 (MUIT) <b>${muit(data.goal)}</b> · ${esc(data.at)}` : `실적 (MUIT) <b>${muit(data.sales)}</b> · ${esc(data.at)}`;
-  return `<button class="stepc ${data ? 'done' : ''} ${open ? 'open' : ''}" data-k="${k}"><div class="r1"><span class="no">STEP 0${k}</span><span class="st">${open ? '작성 중' : data ? '완료' : '미완'}</span></div>
+  else if (k === 3 && S.ms.data && S.ms.data.site.tf === 'B' && S.ms.data.cum && sum4(S.ms.data.cum)) meta = `누계 (MUIT) ${muit(S.ms.data.cum)}`;
+  const solo = S.ms.data && S.ms.data.site.tf === 'B';
+  return `<button class="stepc ${data ? 'done' : ''} ${open ? 'open' : ''}" data-k="${k}"><div class="r1"><span class="no">${solo ? '오늘' : 'STEP 0' + k}</span><span class="st">${open ? '작성 중' : data ? '완료' : '미완'}</span></div>
     <h4>${esc(title)}</h4>${meta ? `<div class="m">${meta}</div>` : ''}</button>${open ? `<div class="stepf" id="stepf">${stepForm(k, n)}</div>` : ''}`;
 }
 function stepper(id, val, hint){ const i = Number(id.slice(-1)); return `<div class="pcell ${val ? 'on' : ''}"><div class="pn"><b>${MPRODS[i]}</b> ${MPNAME[i]}</div><div class="stp"><button type="button" data-d="-1" data-for="${id}">−</button><input type="number" inputmode="numeric" id="${id}" value="${val || 0}" min="0"><button type="button" data-d="1" data-for="${id}">＋</button></div>${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</div>`; }
@@ -1198,11 +1264,11 @@ function stepForm(k, n){
       <div class="field"><label>아쉬운 점</label><textarea id="s2bad" class="voice" rows="2">${esc(s.bad || '')}</textarea></div>
       <div class="field"><label>오늘 목표</label><div class="pgrid">${MPRODS.map((p, i) => stepper('g' + i, g[i])).join('')}</div></div>
       <div class="totbar"><span>목표 (MUIT)</span><b id="gTot">${muit(g)}</b></div><button class="btn" id="s2save">저장</button>`; }
-  const s = n.step3 || {}, v = s.sales || [0, 0, 0, 0], g = n.step2 ? n.step2.goal : null;
+  const s = n.step3 || {}, v = s.sales || [0, 0, 0, 0], g = n.step2 ? n.step2.goal : null, solo = S.ms.data.site.tf === 'B';
   return `<div class="pgrid">${MPRODS.map((p, i) => stepper('r' + i, v[i], g ? '목표 ' + g[i] : '')).join('')}</div>
     <div class="totbar"><span>실적 (MUIT)</span><b id="rTot">${muit(v)}</b></div>
     <div class="field"><label>특이사항</label><textarea id="s3memo" class="voice" rows="2">${esc(s.memo || '')}</textarea></div>
-    <button class="btn" id="s3save">${n.step3 ? '마감 수정' : '마감 저장'}</button>`;
+    <button class="btn" id="s3save">${solo ? (n.step3 ? '실적 수정' : '실적 저장') : (n.step3 ? '마감 수정' : '마감 저장')}</button>`;
 }
 function bindStep(k, st){
   const d = S.ms.data, n = d.note || {};
@@ -1212,7 +1278,8 @@ function bindStep(k, st){
   $$('#stepf input[type=number]').forEach(el => el.oninput = () => tot(el.id[0]));
   const save = async (step, payload, btn) => {
     if (btn) btn.disabled = true;
-    try { const r = await call('saveMission', Object.assign({ siteId: st.id, step }, payload)); d.note = r.note; S.ms.open = 0; toast(step === 3 ? `마감 저장 (MUIT ${muit(r.note.step3.sales)})` : '저장했습니다.'); drawMission(st); }
+    try { const r = await call('saveMission', Object.assign({ siteId: st.id, step }, payload)); d.note = r.note; if (r.cum) d.cum = r.cum; S.ms.open = 0;
+      drawMission(st); if (step === 3) showReport(true); else toast('저장했습니다.'); }
     catch(e){ toast(e.message, 3000); if (btn) btn.disabled = false; }
   };
   if (k === 1) {
@@ -1225,6 +1292,37 @@ function bindStep(k, st){
   } else {
     $('#s3save').onclick = () => save(3, { sales: vals('r'), memo: $('#s3memo').value.trim() }, $('#s3save'));
   }
+}
+
+/** 실적 보고 문구 — 입력한 내용으로 만들어 복사·붙여넣기 */
+function reportText(d){
+  const x = d.site, n = d.note || {}, s3 = n.step3 || { sales: [0, 0, 0, 0], memo: '' }, dt = d.date || ymd(new Date());
+  const md = v => Number(v.slice(5, 7)) + '.' + Number(v.slice(8, 10));
+  const dot = (v, y) => (y ? v.slice(2, 4) + '. ' : '') + Number(v.slice(5, 7)) + '. ' + Number(v.slice(8, 10)) + '.';
+  const j = a => (a || [0, 0, 0, 0]).map(v => Number(v) || 0).join(' / ');
+  const cum = d.cum || s3.sales;
+  const dayN = x.start ? Math.round((Date.parse(dt + 'T12:00:00') - Date.parse(x.start + 'T12:00:00')) / 864e5) + 1 : 0;
+  const L = [`[${x.tf}-TF 실적 및 특이사항 보고 (${md(dt)})]`, '', `■ ${x.name}`, ''];
+  if (x.hh) L.push(`● 영업대상 : ${x.hh}세대`);
+  if (x.start) L.push(`● 기간 : ${dot(x.start, true)} ~ ${dot(x.end, x.end.slice(0, 4) !== x.start.slice(0, 4))}${dayN > 0 ? ` (${dayN}일차)` : ''}`);
+  L.push(`● 대리점: ${x.agency || '-'}${x.player ? ` (${x.player})` : ''}`, `  - 담당MM : ${S.user ? S.user.name : ''}`);
+  L.push(`● 목표 (M/U/I/T) : ${j(x.goal)}`);
+  L.push('● 접수 (M/U/I/T)', `    -당일 : ${j(s3.sales)}`, `    -누계 : ${sum4(cum)} [${j(cum)}]`);
+  L.push('● 특이사항');
+  const memo = String(s3.memo || '').split('\n').map(t => t.trim()).filter(Boolean);
+  (memo.length ? memo.map(t => '-' + t.replace(/^-\s*/, '')) : ['-']).forEach(t => L.push(t));
+  return L.join('\n');
+}
+function showReport(saved){
+  const txt = reportText(S.ms.data);
+  modal(`<h3>${saved ? '저장 완료' : '보고 문구'}</h3><div class="muted">아래 문구를 복사해서 붙여넣으세요.</div>
+    <pre class="rpt" id="rptT">${esc(txt)}</pre>
+    <div class="acts"><button class="btn ghost" data-close>닫기</button><button class="btn" id="rptCopy">복사</button></div>`);
+  $('#rptCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(txt); }
+    catch(e){ const r = document.createRange(); r.selectNodeContents($('#rptT')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); sel.removeAllRanges(); }
+    toast('복사했습니다.');
+  };
 }
 
 /* =========================================================
@@ -1243,9 +1341,9 @@ function drawTfDash(){
   const q = S.tdash, d = q.data, day = d.period === 'day';
   const ov = (tf, k, val, sub) => `<button class="ovc ${q.tf===tf?'on':''}" data-tf="${tf}"><div class="k">${k}</div><div class="v">${val}</div><div class="s">${sub}</div></button>`;
   let html = `<div class="ovgrid">
-      ${ov('A', 'A-TF 아파트', d.A.sum + '건', day ? `완료 ${d.A.done3}/${d.A.sites.length}` : `${d.A.sites.length} Site`)}
-      ${ov('B', 'B-TF 오피스텔', d.B.sum + '건', day ? `완료 ${d.B.done3}/${d.B.sites.length}` : `${d.B.sites.length} Site`)}
-      ${ov('S', 'S-TF 소상공인', d.S.count + '건', `긍정 ${d.S.cnt['긍정'] || 0} · ${d.S.people}명`)}
+      ${ov('A', 'A-TF', d.A.sum + '건', day ? `완료 ${d.A.done3}/${d.A.sites.length}` : `${d.A.sites.length} Site`)}
+      ${ov('B', 'B-TF', d.B.sum + '건', day ? `완료 ${d.B.done3}/${d.B.sites.length}` : `${d.B.sites.length} Site`)}
+      ${ov('S', 'S-TF', d.S.count + '건', `긍정 ${d.S.cnt['긍정'] || 0} · ${d.S.people}명`)}
     </div>`;
   html += q.tf === 'S' ? sDash(d.S) : mDash(q.tf, d[q.tf], day);
   $('#dBody').innerHTML = html;
@@ -1264,10 +1362,14 @@ function mDash(tf, D, day){
     </tbody><tfoot><tr><td class="l">전체</td>${D.total.map(n => `<td>${n}</td>`).join('')}<td>${D.sum}</td></tr></tfoot></table></div></div>`;
   if (!day) return h;
   const pill = ok => ok ? '<span class="ok3">완료</span>' : '<span class="miss">미완</span>';
+  if (tf === 'B') { h += `<div class="card"><div class="h3 flush">실적 입력 <span class="muted" style="font-size:13px">${D.done3}/${rows.length}</span></div>
+    <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th><th>실적·특이사항</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="l">${esc(r.name)}<div class="muted" style="font-size:11px">${esc(r.player || '')}</div></td><td>${pill(r.today && r.today.step3)}</td></tr>`).join('')}</tbody></table></div></div>`; }
+  else {
   h += `<div class="card"><div class="h3 flush">미션 수행 <span class="muted" style="font-size:13px">${D.done3}/${rows.length}</span></div>
     <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th><th>스케줄</th><th>복기·목표</th><th>마감</th><th>진행</th></tr></thead><tbody>
     ${rows.map(r => { const t = r.today || {}; const c = t.done || 0; return `<tr><td class="l">${esc(r.name)}<div class="muted" style="font-size:11px">${esc(r.player || '')}</div></td><td>${pill(t.step1)}</td><td>${pill(t.step2)}</td><td>${pill(t.step3)}</td><td class="${c===3?'ok3':c?'':'miss'}">${c}/3</td></tr>`; }).join('')}
-    </tbody></table></div></div>`;
+    </tbody></table></div></div>`; }
   const goals = rows.filter(r => r.today && r.today.step2);
   if (goals.length) h += `<div class="card"><div class="h3 flush">목표·복기</div>${goals.map(r => { const s = r.today.step2; return `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(s.at)}</span></div>
       <dl><dt>목표 (MUIT)</dt><dd><b>${muit(s.goal)}</b></dd>${s.good ? `<dt>잘된 점</dt><dd>${esc(s.good)}</dd>` : ''}${s.bad ? `<dt>아쉬운 점</dt><dd>${esc(s.bad)}</dd>` : ''}</dl></div>`; }).join('')}</div>`;
@@ -1296,7 +1398,7 @@ const BOBL = { mit: ['아이폰 듀오','모바일','유심','인터넷','TV'], 
 function bobRepDefaults(){ return { repName: S.user.name, repDept: S.user.dept, repTel: store.get('bob.tel') || '' }; }
 async function renderBob(){
   const v = $('#v-bob');
-  v.innerHTML = `<div class="hrow"><div class="h2">영업기회 P&amp;S (BOB)</div><button class="btn sm ghost" id="bMine" style="width:auto">내 접수</button></div>
+  v.innerHTML = `<div class="hrow"><div class="h2" style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;transform:scale(1.25);transform-origin:left center;margin-right:6px"><svg class="bobic bobic-h" viewBox="-1 0 35 24" width="30" height="21" aria-hidden="true"><g transform="translate(1.5 .5) rotate(-16 10 15)"><path d="M2.5 3h6.2l.7 5.6 6.4 2.6c1.6.7 2.4 1.9 2.4 3.3v.9H2.5z" fill="currentColor"/><path d="M9.6 9.9l-1.4 1.6M12 10.9l-1.4 1.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M2 17.2h16.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.5 17.6v2M9 17.6v2M13.5 17.6v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path d="M20.5 5.5q1.6-.6 2.6.3M19.8 9.5h2.6M20.3 13.4q1.4.7 2.6-.1" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round"/><circle cx="28.3" cy="9.5" r="4.9" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M28.3 7l2 1.45-.76 2.35h-2.48L26.3 8.45z" fill="currentColor"/><path d="M28.3 7V4.7M30.3 8.45l2.1-.75M29.54 10.8l1.3 1.8M27.06 10.8l-1.3 1.8M26.3 8.45l-2.1-.75" stroke="currentColor" stroke-width="1"/></svg></span>영업기회 P&amp;S (BOB)</div><button class="btn sm ghost" id="bMine" style="width:auto">내 접수</button></div>
     <div id="bCats">${Object.values(BOBC).map(c => `<button class="bcat" data-k="${c.k}"><span class="bi">${c.icon}</span><span><b>${c.label}</b></span><span class="n" id="bn-${c.k}"></span></button>`).join('')}</div>
     <div class="h3"><span class="dot"></span>실시간 접수</div>
     <div class="card" id="bFeed"><div class="sub">불러오는 중…</div></div>
@@ -1718,15 +1820,16 @@ const Mock = (function(){
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const mdate = off => { const d = new Date(Date.now() + (off || 0) * 864e5); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   const mout = n => { if (!n) return null; const o = { step1: n.s1 ? { has: true, at: n.s1.at } : null, step2: n.s2 ? { good: n.s2.good || '', bad: n.s2.bad || '', goal: n.s2.goal, at: n.s2.at } : null, step3: n.s3 ? { sales: n.s3.sales, memo: n.s3.memo || '', at: n.s3.at } : null, by: n.by || '' };
-    o.done = [o.step1, o.step2, o.step3].filter(Boolean).length; o.goalSum = o.step2 ? sum4(o.step2.goal) : 0; o.salesSum = o.step3 ? sum4(o.step3.sales) : 0; return o; };
+    o.done = [o.step1, o.step2, o.step3].filter(Boolean).length; o.complete = n.tf === 'B' ? !!o.step3 : o.done === 3; o.goalSum = o.step2 ? sum4(o.step2.goal) : 0; o.salesSum = o.step3 ? sum4(o.step3.sales) : 0; return o; };
   const msites = [
-    { id: 'A1', tf: 'A', name: '힐스테이트 평택 더퍼스트', region: '평택', addr: '경기 평택시 비전동', agency: '한마음', player: '김영업', by: '91000001', byName: '김현장', start: mdate(-20), end: mdate(20) },
+    { id: 'A1', tf: 'A', name: '힐스테이트 평택 더퍼스트', region: '평택', addr: '경기 평택시 비전동', agency: '한마음', player: '김영업', by: '91000001', byName: '김현장', start: mdate(-20), end: mdate(20), kind: '기축', opts: ['특등급', 'Cat.6'], hh: 512, goal: [10, 3, 20, 15] },
     { id: 'A2', tf: 'A', name: '동탄역 롯데캐슬', region: '화성', addr: '경기 화성시 동탄역로', agency: '다이렉트', player: '박상담', by: '91000002', byName: '이동탄', start: mdate(-5), end: mdate(25) },
     { id: 'A3', tf: 'A', name: '오산 세교 호반써밋', region: '오산', addr: '경기 오산시 세교동', agency: '한마음', player: '이대리', by: '91000001', byName: '김현장', start: mdate(-60), end: mdate(-2) },
     { id: 'A4', tf: 'A', name: '평택 고덕 자이', region: '평택', addr: '경기 평택시 고덕동', agency: '한마음', player: '김영업', by: '91000001', byName: '김현장', start: mdate(3), end: mdate(40) },
     { id: 'B1', tf: 'B', name: '리치안 오피스텔', region: '오산', addr: '경기 오산시 오산동', agency: '고객센터', player: '최팀장', by: '91000003', byName: '박고덕', start: mdate(-10), end: mdate(50) }
   ];
   const mmenuit = [{ id: 'K1', name: '숯토리 동탄영천점', region: '화성', addr: '경기 화성시 동탄구 영천동', lat: 37.21, lng: 127.09, note: '동탄', conf: '확정', link: 'https://menuit.tistory.com/' }, { id: '', name: '월섬', region: '오산', addr: '', lat: '', lng: '', note: '', conf: '확정', link: '' }, { id: 'K3', name: '서양밥집', region: '평택', addr: '경기 평택시', lat: 36.99, lng: 127.08, note: '', conf: '확정', link: '' }];
+  const mcum = x => { const c = [0,0,0,0]; Object.keys(mnotes).forEach(dt => { const n = mnotes[dt][x.id]; if (n && n.s3 && dt >= (x.start || '') && dt <= mdate()) n.s3.sales.forEach((v, i) => c[i] += v); }); return c; };
   const mnotes = {}; mnotes[mdate()] = { A1: { s2: { good: '사은품 시연 후 결합 성사', bad: '오후 부재 2건', goal: [3, 1, 2, 1], at: '09:12' }, s3: { sales: [2, 0, 1, 1], memo: '1502호 내일 오전 회신 약속', at: '18:40' }, by: '김영업' },
     A2: { s2: { good: '', bad: '', goal: [2, 0, 1, 0], at: '09:30' }, by: '박상담' } };
   mnotes[mdate(-1)] = { A1: { s3: { sales: [1, 1, 0, 0], memo: '', at: '18:20' } } };
@@ -1878,30 +1981,30 @@ const Mock = (function(){
     if (action === 'updateActivity') { const a = acts.find(x => x.id === p.id); if (!a) return fail('활동을 찾을 수 없습니다.'); if (!canEditAct(u, a)) return fail('본인 기록 또는 관리자만 수정할 수 있습니다.');
       Object.assign(a, { type: p.type || a.type, result: p.result || '', date: p.date || a.date, memo: p.memo || '', keyName: p.keyName || '', keyRole: p.keyRole || '', keyTel: p.keyTel || '' }); return ok({ id: a.id }); }
     if (action === 'sites') { const td = mdate(); const phase = x => x.end < td ? 'ended' : x.start > td ? 'upcoming' : 'active';
-      const base = msites.filter(x => x.tf === p.tf && !x.del && (!p.region || x.region === p.region)).map(x => Object.assign({}, x, { phase: phase(x), today: mout((mnotes[td] || {})[x.id]), canEdit: u.role === '관리자' || x.by === u.emp }));
+      const base = msites.filter(x => x.tf === p.tf && !x.del && (!p.region || x.region === p.region)).map(x => Object.assign({}, x, { phase: phase(x), today: (mnotes[td] || {})[x.id] ? mout(Object.assign({ tf: x.tf }, mnotes[td][x.id])) : null, canEdit: u.role === '관리자' || x.by === u.emp }));
       const view = p.view === 'ended' ? 'ended' : 'active';
       return ok({ tf: p.tf, date: td, view, items: base.filter(x => x.phase === view), upcoming: view === 'active' ? base.filter(x => x.phase === 'upcoming') : [], endedCount: base.filter(x => x.phase === 'ended').length }); }
-    if (action === 'menuit') return ok({ items: mmenuit.filter(x => !p.region || x.region === p.region) });
+    if (action === 'menuit') return ok({ items: mmenuit.filter(x => !p.region || x.region === p.region).map(x => Object.assign({}, x, { acts: acts.filter(a => a.placeId === x.id).length })) });
     if (action === 'saveSite') {
-      if (!p.name) return fail('이름을 입력하세요.'); if (!p.region) return fail('시를 선택하세요.'); if (!p.player) return fail('영업자를 입력하세요.'); if (!p.start || !p.end) return fail('운영기간(시작일·종료일)을 입력하세요.'); if (p.start > p.end) return fail('종료일이 시작일보다 빠릅니다.');
-      if (p.id) { const x = msites.find(y => y.id === p.id); if (!x) return fail('현장을 찾을 수 없습니다.'); if (!(u.role === '관리자' || x.by === u.emp)) return fail('등록한 사람과 관리자만 고칠 수 있습니다.'); Object.assign(x, { name: p.name, region: p.region, addr: p.addr, agency: p.agency, player: p.player, start: p.start, end: p.end }); return ok({ id: x.id }); }
+      if (!p.name) return fail('이름을 입력하세요.'); if (!p.region) return fail('시를 선택하세요.'); if (!p.agency) return fail('영업 대리점을 입력하세요.'); if (!p.player) return fail('영업자를 입력하세요.'); if (!p.start || !p.end) return fail('운영기간(시작일·종료일)을 입력하세요.'); if (p.start > p.end) return fail('종료일이 시작일보다 빠릅니다.');
+      if (p.id) { const x = msites.find(y => y.id === p.id); if (!x) return fail('현장을 찾을 수 없습니다.'); if (!(u.role === '관리자' || x.by === u.emp)) return fail('등록한 사람과 관리자만 고칠 수 있습니다.'); Object.assign(x, { name: p.name, region: p.region, addr: p.addr, agency: p.agency, player: p.player, start: p.start, end: p.end, kind: p.kind, opts: p.opts || [], hh: p.hh || 0, goal: p.goal || [0,0,0,0] }); return ok({ id: x.id }); }
       if (msites.some(x => !x.del && x.tf === p.tf && x.name === p.name && x.player === p.player && (x.agency || '') === (p.agency || ''))) return fail('이미 등록된 현장입니다.');
-      const id = p.tf + Date.now().toString(36).toUpperCase(); msites.push({ id, tf: p.tf, name: p.name, region: p.region, addr: p.addr || '', agency: p.agency || '', player: p.player, by: u.emp, byName: u.name, start: p.start, end: p.end }); return ok({ id });
+      const id = p.tf + Date.now().toString(36).toUpperCase(); msites.push({ id, tf: p.tf, name: p.name, region: p.region, addr: p.addr || '', agency: p.agency || '', player: p.player, by: u.emp, byName: u.name, start: p.start, end: p.end, kind: p.kind || '', opts: p.opts || [], hh: p.hh || 0, goal: p.goal || [0,0,0,0] }); return ok({ id });
     }
     if (action === 'deleteSite') { const x = msites.find(y => y.id === p.id); if (!x || !(u.role === '관리자' || x.by === u.emp)) return fail('등록한 사람과 관리자만 지울 수 있습니다.'); x.del = true; return ok({ ok: true }); }
     if (action === 'mission') { const x = msites.find(y => y.id === p.siteId && !y.del); if (!x) return fail('현장을 찾을 수 없습니다.'); const td = mdate(), yd = mdate(-1);
-      return ok({ site: Object.assign({}, x, { canEdit: u.role === '관리자' || x.by === u.emp }), date: td, note: mout((mnotes[td] || {})[x.id]), yesterday: mout((mnotes[yd] || {})[x.id]) }); }
-    if (action === 'saveMission') { const td = mdate(); mnotes[td] = mnotes[td] || {}; const n = mnotes[td][p.siteId] = mnotes[td][p.siteId] || {}; const hm = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+      return ok({ site: Object.assign({}, x, { canEdit: u.role === '관리자' || x.by === u.emp }), date: td, note: (mnotes[td] || {})[x.id] ? mout(Object.assign({ tf: x.tf }, mnotes[td][x.id])) : null, yesterday: mout((mnotes[yd] || {})[x.id]), cum: mcum(x) }); }
+    if (action === 'saveMission') { const sx = msites.find(y => y.id === p.siteId); if (sx && sx.tf === 'B' && p.step !== 3) return fail('B-TF는 실적·특이사항만 입력합니다.'); const td = mdate(); mnotes[td] = mnotes[td] || {}; const n = mnotes[td][p.siteId] = mnotes[td][p.siteId] || {}; const hm = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
       if (p.step === 1) { if (p.remove) delete n.s1; else if (!p.image) return fail('사진을 올려주세요.'); else n.s1 = { img: p.image, at: hm }; }
       if (p.step === 2) { if (!p.good && !p.bad && !sum4(p.goal)) return fail('한 항목 이상 입력해주세요.'); n.s2 = { good: p.good, bad: p.bad, goal: p.goal, at: hm }; }
       if (p.step === 3) n.s3 = { sales: p.sales, memo: p.memo, at: hm };
-      n.by = u.name; return ok({ note: mout(n) }); }
+      n.by = u.name; n.tf = sx ? sx.tf : 'A'; return ok({ note: mout(n), cum: sx ? mcum(sx) : null }); }
     if (action === 'missionPhoto') { const n = (mnotes[p.date] || {})[p.siteId]; if (!n || !n.s1) return fail('사진이 없습니다.'); return ok({ dataUrl: n.s1.img }); }
     if (action === 'tfDash') { const td = mdate(); const inP = dt => p.period === 'month' ? dt.slice(0, 7) === td.slice(0, 7) : dt === td; const out = { date: td, period: p.period === 'month' ? 'month' : 'day', prods: ['모바일','유심','인터넷','TV'] };
       ['A','B'].forEach(tf => { const list = msites.filter(x => x.tf === tf && !x.del && x.start <= td && x.end >= (p.period === 'month' ? td.slice(0, 8) + '01' : td)).map(x => { const sales = [0,0,0,0], goal = [0,0,0,0]; Object.keys(mnotes).filter(inP).forEach(dt => { const n = mnotes[dt][x.id]; if (!n) return; if (n.s3) n.s3.sales.forEach((v, i) => sales[i] += v); if (n.s2) n.s2.goal.forEach((v, i) => goal[i] += v); });
           return Object.assign({}, x, { sales, goal, salesSum: sum4(sales), goalSum: sum4(goal), today: mout((mnotes[td] || {})[x.id]) }); }).sort((a, b) => b.salesSum - a.salesSum);
         const total = [0,0,0,0]; list.forEach(o => o.sales.forEach((v, i) => total[i] += v));
-        out[tf] = { sites: list, total, sum: sum4(total), goalSum: list.reduce((n, o) => n + o.goalSum, 0), done3: list.filter(o => o.today && o.today.done === 3).length, started: list.filter(o => o.today && o.today.done).length }; });
+        out[tf] = { sites: list, total, sum: sum4(total), goalSum: list.reduce((n, o) => n + o.goalSum, 0), done3: list.filter(o => o.today && o.today.complete).length, started: list.filter(o => o.today && o.today.done).length }; });
       const sa = acts.filter(a => a.seg === '소상공인' && inP(String(a.date || a.at || '').slice(0, 10))); const cnt = {}; sa.forEach(a => { cnt[a.type] = (cnt[a.type] || 0) + 1; cnt[a.result] = (cnt[a.result] || 0) + 1; });
       out.S = { count: sa.length, cnt, people: new Set(sa.map(a => a.emp)).size, items: sa.slice(0, 50).map(a => ({ at: String(a.at || '').slice(5, 16).replace('T', ' '), place: a.place || a.target || '', region: a.region || '', name: a.name || '', type: a.type, result: a.result, memo: a.memo || '' })) };
       return ok(out); }

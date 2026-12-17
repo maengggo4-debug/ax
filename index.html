@@ -74,7 +74,16 @@ nav.tabs button{flex:1;background:none;border:0;border-top:3px solid transparent
 nav.tabs button .ic{font-size:18px;line-height:1;height:22px;display:inline-flex;align-items:center}
 .bobic{display:block}
 .fab{position:fixed;right:max(14px,calc(50% - 266px));bottom:calc(72px + env(safe-area-inset-bottom));z-index:31;height:48px;padding:0 16px 0 13px;border-radius:24px;border:0;background:#000;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
-.fab svg{color:var(--green)}
+.fab svg{color:var(--green)}.fab .fx{display:none}
+.fab{transition:transform .2s}.fab.open{background:var(--green);color:#000}.fab.open svg{color:#000}.fab.open .fq{display:none}.fab.open .fx{display:block;animation:qspin .25s ease-out}
+.qdim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}.qdim.on{opacity:1;pointer-events:auto}
+.qdial{position:fixed;right:max(14px,calc(50% - 266px));bottom:calc(130px + env(safe-area-inset-bottom));z-index:32;display:flex;flex-direction:column;gap:12px;align-items:flex-end;pointer-events:none}
+.qd{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;transform:translateY(24px) scale(.4)}
+#qdCall{background:var(--green);color:#000}#qdSms{background:#000;color:var(--green)}
+.qdial.on{pointer-events:auto}.qdial.on .qd{animation:qpop .34s cubic-bezier(.34,1.56,.64,1) forwards}.qdial.on #qdCall{animation-delay:.06s}
+.qdial.on .qd:active{transform:scale(.92)}
+@keyframes qpop{0%{opacity:0;transform:translateY(24px) scale(.4)}100%{opacity:1;transform:none}}
+@keyframes qspin{from{transform:rotate(-90deg)}to{transform:none}}
 .qbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .qbtns a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:76px;border:1px solid var(--ink);border-radius:var(--r);text-decoration:none;color:var(--ink);font-weight:800;font-size:15px;background:#fff}
 .qbtns a.pri{background:#000;color:#fff;border-color:#000}.qbtns a small{font-weight:600;font-size:12px;opacity:.75}
@@ -422,7 +431,12 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
       <button data-tab="bob"><span class="ic"><svg class="bobic" viewBox="-1 0 35 24" width="30" height="21" aria-hidden="true"><g transform="translate(1.5 .5) rotate(-16 10 15)"><path d="M2.5 3h6.2l.7 5.6 6.4 2.6c1.6.7 2.4 1.9 2.4 3.3v.9H2.5z" fill="currentColor"/><path d="M9.6 9.9l-1.4 1.6M12 10.9l-1.4 1.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M2 17.2h16.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.5 17.6v2M9 17.6v2M13.5 17.6v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></g><path d="M20.5 5.5q1.6-.6 2.6.3M19.8 9.5h2.6M20.3 13.4q1.4.7 2.6-.1" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round"/><circle cx="28.3" cy="9.5" r="4.9" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M28.3 7l2 1.45-.76 2.35h-2.48L26.3 8.45z" fill="currentColor"/><path d="M28.3 7V4.7M30.3 8.45l2.1-.75M29.54 10.8l1.3 1.8M27.06 10.8l-1.3 1.8M26.3 8.45l-2.1-.75" stroke="currentColor" stroke-width="1"/></svg></span>BOB</button>
       <button data-tab="dash"><span class="ic">▤</span>대시보드</button>
     </nav>
-    <button class="fab" id="fab" aria-label="문의하기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>문의</span></button>
+    <div class="qdial" id="qdial" aria-hidden="true">
+      <a class="qd" id="qdCall" href="tel:01057903453" aria-label="전화 문의"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg></a>
+      <a class="qd" id="qdSms" href="sms:01057903453" aria-label="문자 문의"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8l-4 4V5a1 1 0 0 1 1-1z" fill="currentColor"/><circle cx="8.5" cy="10.5" r="1.3" fill="#000"/><circle cx="12" cy="10.5" r="1.3" fill="#000"/><circle cx="15.5" cy="10.5" r="1.3" fill="#000"/></svg></a>
+    </div>
+    <div class="qdim" id="qdim"></div>
+    <button class="fab" id="fab" aria-label="문의하기" aria-expanded="false"><svg class="fq" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="fx" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>문의</span></button>
   </section>
 </div>
 
@@ -589,21 +603,10 @@ function initSwipe(){
     slideTo(TAB_ORDER[j], dx < 0 ? 1 : -1); }, { passive: true });
 }
 initSwipe();
-/* 문의: 맹진호(경기남부 고객기획팀)에게 전화·문자 */
-const QNA = { name: '맹진호', team: '경기남부 고객기획팀', tel: '01057903453', disp: '010-5790-3453' };
-function openQna(){
-  const body = () => { const t = ($('#qTxt') && $('#qTxt').value.trim()) || ''; const k = ($('#qKind .chip.on') || {}).dataset; return `[영업 AX 문의${k && k.v ? ' · ' + k.v : ''}] ${S.user ? S.user.name + ' ' : ''}${t}`.trim(); };
-  modal(`<h3>문의하기</h3>
-    <div class="qwho"><b>${esc(QNA.name)}</b> <span class="muted">${esc(QNA.team)}</span><div class="muted">${esc(QNA.disp)}</div></div>
-    <div class="field mt12"><label>문의 유형</label><div class="chips" id="qKind">${['사용 방법', '오류 신고', '기능 제안', '기타'].map((x, i) => `<button class="chip ${i ? '' : 'on'}" data-v="${x}">${x}</button>`).join('')}</div></div>
-    <div class="field"><label>문의 내용 <span class="muted">(문자에 자동으로 들어갑니다)</span></label><textarea id="qTxt" rows="3" placeholder="예: Site 등록이 안 돼요"></textarea></div>
-    <div class="qbtns"><a class="pri" id="qCall" href="tel:${QNA.tel}">전화 문의<small>${esc(QNA.disp)}</small></a><a id="qSms" href="#">문자 문의<small>내용 담아 보내기</small></a></div>
-    <button class="btn ghost mt12" data-close>닫기</button>`);
-  const upd = () => { $('#qSms').href = `sms:${QNA.tel}?body=${encodeURIComponent(body())}`; };
-  $$('#qKind .chip').forEach(c => c.onclick = () => { $$('#qKind .chip').forEach(x => x.classList.toggle('on', x === c)); upd(); });
-  $('#qTxt').oninput = upd; upd();
-}
-if ($('#fab')) $('#fab').onclick = openQna;
+/* 문의: 버튼을 누르면 전화·문자 아이콘이 튀어나옴 → 전화 앱/문자 앱에 맹진호 번호가 바로 들어감 */
+function qdial(open){ const f = $('#fab'); if (!f) return; open = open === undefined ? !f.classList.contains('open') : open;
+  f.classList.toggle('open', open); f.setAttribute('aria-expanded', open); $('#qdial').classList.toggle('on', open); $('#qdim').classList.toggle('on', open); $('#qdial').setAttribute('aria-hidden', !open); }
+if ($('#fab')) { $('#fab').onclick = () => qdial(); $('#qdim').onclick = () => qdial(false); $$('#qdial .qd').forEach(a => a.addEventListener('click', () => setTimeout(() => qdial(false), 300))); }
 function openPlace(x, edit){ show({ v: 'place', place: x, edit: edit || null }); }
 function openSearch(){ show({ v: 'search' }); }
 function goBack(){ history.back(); }
@@ -1260,14 +1263,14 @@ function stepForm(k, n){
     return `${has ? `<div class="phprev"><img id="phImg" alt="오늘 스케줄 사진"><div class="stamp">${esc(has.at)} 업로드</div></div>` : ''}${pickers}`; }
   if (k === 2) { const s = n.step2 || {}, g = s.goal || [0, 0, 0, 0];
     return `${y && y.step3 ? `<div class="yest"><b>어제 실적 (MUIT)</b> ${muit(y.step3.sales)}${y.step3.memo ? '<br>' + esc(y.step3.memo) : ''}</div>` : ''}
-      <div class="field"><label>어제 잘된 점</label><textarea id="s2good" class="voice" rows="2">${esc(s.good || '')}</textarea></div>
-      <div class="field"><label>아쉬운 점</label><textarea id="s2bad" class="voice" rows="2">${esc(s.bad || '')}</textarea></div>
-      <div class="field"><label>오늘 목표</label><div class="pgrid">${MPRODS.map((p, i) => stepper('g' + i, g[i])).join('')}</div></div>
+      <div class="field"><label>잘한 점<span class="req">*</span></label><textarea id="s2good" class="voice" rows="2">${esc(s.good || '')}</textarea></div>
+      <div class="field"><label>아쉬운 점<span class="req">*</span></label><textarea id="s2bad" class="voice" rows="2">${esc(s.bad || '')}</textarea></div>
+      <div class="field"><label>오늘 목표<span class="req">*</span></label><div class="pgrid">${MPRODS.map((p, i) => stepper('g' + i, g[i])).join('')}</div></div>
       <div class="totbar"><span>목표 (MUIT)</span><b id="gTot">${muit(g)}</b></div><button class="btn" id="s2save">저장</button>`; }
   const s = n.step3 || {}, v = s.sales || [0, 0, 0, 0], g = n.step2 ? n.step2.goal : null, solo = S.ms.data.site.tf === 'B';
   return `<div class="pgrid">${MPRODS.map((p, i) => stepper('r' + i, v[i], g ? '목표 ' + g[i] : '')).join('')}</div>
     <div class="totbar"><span>실적 (MUIT)</span><b id="rTot">${muit(v)}</b></div>
-    <div class="field"><label>특이사항</label><textarea id="s3memo" class="voice" rows="2">${esc(s.memo || '')}</textarea></div>
+    <div class="field"><label>특이사항<span class="req">*</span></label><textarea id="s3memo" class="voice" rows="2">${esc(s.memo || '')}</textarea></div>
     <button class="btn" id="s3save">${solo ? (n.step3 ? '실적 수정' : '실적 저장') : (n.step3 ? '마감 수정' : '마감 저장')}</button>`;
 }
 function bindStep(k, st){
@@ -1288,9 +1291,10 @@ function bindStep(k, st){
     $('#phCam').onchange = onPick; $('#phGal').onchange = onPick;
     if ($('#phDel')) $('#phDel').onclick = () => { if (confirm('올린 스케줄 사진을 삭제할까요?')) save(1, { remove: true }); };
   } else if (k === 2) {
-    $('#s2save').onclick = () => save(2, { good: $('#s2good').value.trim(), bad: $('#s2bad').value.trim(), goal: vals('g') }, $('#s2save'));
+    $('#s2save').onclick = () => { const p = { good: $('#s2good').value.trim(), bad: $('#s2bad').value.trim(), goal: vals('g') };
+      const m = !p.good ? '잘한 점을 입력하세요.' : !p.bad ? '아쉬운 점을 입력하세요.' : !sum4(p.goal) ? '오늘 목표를 입력하세요.' : ''; if (m) { toast(m); return; } save(2, p, $('#s2save')); };
   } else {
-    $('#s3save').onclick = () => save(3, { sales: vals('r'), memo: $('#s3memo').value.trim() }, $('#s3save'));
+    $('#s3save').onclick = () => { const p = { sales: vals('r'), memo: $('#s3memo').value.trim() }; if (!p.memo) { toast('특이사항을 입력하세요. 없으면 "없음"이라고 적어주세요.', 2600); return; } save(3, p, $('#s3save')); };
   }
 }
 
@@ -1305,9 +1309,9 @@ function reportText(d){
   const L = [`[${x.tf}-TF 실적 및 특이사항 보고 (${md(dt)})]`, '', `■ ${x.name}`, ''];
   if (x.hh) L.push(`● 영업대상 : ${x.hh}세대`);
   if (x.start) L.push(`● 기간 : ${dot(x.start, true)} ~ ${dot(x.end, x.end.slice(0, 4) !== x.start.slice(0, 4))}${dayN > 0 ? ` (${dayN}일차)` : ''}`);
-  L.push(`● 대리점: ${x.agency || '-'}${x.player ? ` (${x.player})` : ''}`, `  - 담당MM : ${S.user ? S.user.name : ''}`);
+  L.push(`● 대리점 : ${x.agency || '-'}${x.player ? ` (${x.player})` : ''}`, `  - 담당MM : ${S.user ? S.user.name : ''}`);
   L.push(`● 목표 (M/U/I/T) : ${j(x.goal)}`);
-  L.push('● 접수 (M/U/I/T)', `    -당일 : ${j(s3.sales)}`, `    -누계 : ${sum4(cum)} [${j(cum)}]`);
+  L.push('● 접수 (M/U/I/T)', `    -당일 : ${sum4(s3.sales)} [${j(s3.sales)}]`, `    -누적 : ${sum4(cum)} [${j(cum)}]`);
   L.push('● 특이사항');
   const memo = String(s3.memo || '').split('\n').map(t => t.trim()).filter(Boolean);
   (memo.length ? memo.map(t => '-' + t.replace(/^-\s*/, '')) : ['-']).forEach(t => L.push(t));
@@ -1372,7 +1376,7 @@ function mDash(tf, D, day){
     </tbody></table></div></div>`; }
   const goals = rows.filter(r => r.today && r.today.step2);
   if (goals.length) h += `<div class="card"><div class="h3 flush">목표·복기</div>${goals.map(r => { const s = r.today.step2; return `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(s.at)}</span></div>
-      <dl><dt>목표 (MUIT)</dt><dd><b>${muit(s.goal)}</b></dd>${s.good ? `<dt>잘된 점</dt><dd>${esc(s.good)}</dd>` : ''}${s.bad ? `<dt>아쉬운 점</dt><dd>${esc(s.bad)}</dd>` : ''}</dl></div>`; }).join('')}</div>`;
+      <dl><dt>목표 (MUIT)</dt><dd><b>${muit(s.goal)}</b></dd>${s.good ? `<dt>잘한 점</dt><dd>${esc(s.good)}</dd>` : ''}${s.bad ? `<dt>아쉬운 점</dt><dd>${esc(s.bad)}</dd>` : ''}</dl></div>`; }).join('')}</div>`;
   const memos = rows.filter(r => r.today && r.today.step3 && r.today.step3.memo);
   if (memos.length) h += `<div class="card"><div class="h3 flush">특이사항</div>${memos.map(r => `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(r.today.step3.at)} · ${muit(r.today.step3.sales)}</span></div><div class="bd">${esc(r.today.step3.memo)}</div></div>`).join('')}</div>`;
   const ph = rows.filter(r => r.today && r.today.step1);
@@ -1996,7 +2000,8 @@ const Mock = (function(){
       return ok({ site: Object.assign({}, x, { canEdit: u.role === '관리자' || x.by === u.emp }), date: td, note: (mnotes[td] || {})[x.id] ? mout(Object.assign({ tf: x.tf }, mnotes[td][x.id])) : null, yesterday: mout((mnotes[yd] || {})[x.id]), cum: mcum(x) }); }
     if (action === 'saveMission') { const sx = msites.find(y => y.id === p.siteId); if (sx && sx.tf === 'B' && p.step !== 3) return fail('B-TF는 실적·특이사항만 입력합니다.'); const td = mdate(); mnotes[td] = mnotes[td] || {}; const n = mnotes[td][p.siteId] = mnotes[td][p.siteId] || {}; const hm = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
       if (p.step === 1) { if (p.remove) delete n.s1; else if (!p.image) return fail('사진을 올려주세요.'); else n.s1 = { img: p.image, at: hm }; }
-      if (p.step === 2) { if (!p.good && !p.bad && !sum4(p.goal)) return fail('한 항목 이상 입력해주세요.'); n.s2 = { good: p.good, bad: p.bad, goal: p.goal, at: hm }; }
+      if (p.step === 2) { if (!p.good || !p.bad || !sum4(p.goal)) return fail('잘한 점·아쉬운 점·오늘 목표를 모두 입력하세요.'); n.s2 = { good: p.good, bad: p.bad, goal: p.goal, at: hm }; }
+      if (p.step === 3 && !p.memo) return fail('특이사항을 입력하세요.');
       if (p.step === 3) n.s3 = { sales: p.sales, memo: p.memo, at: hm };
       n.by = u.name; n.tf = sx ? sx.tf : 'A'; return ok({ note: mout(n), cum: sx ? mcum(sx) : null }); }
     if (action === 'missionPhoto') { const n = (mnotes[p.date] || {})[p.siteId]; if (!n || !n.s1) return fail('사진이 없습니다.'); return ok({ dataUrl: n.s1.img }); }

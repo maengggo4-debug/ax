@@ -100,6 +100,12 @@ nav.tabs button .ic{font-size:18px;line-height:1;height:22px;display:inline-flex
 .rpt{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.55;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0;max-height:52vh;overflow:auto;user-select:text;-webkit-user-select:text}
 .siteacts{display:flex;gap:8px;margin:8px 0 4px}.siteacts .btn{flex:1}
 .btn.danger{color:var(--err);border-color:var(--err)}
+.pinpop{position:relative;width:236px;background:#fff;border:1.5px solid #000;border-radius:var(--r);padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:13px;line-height:1.4;white-space:normal}
+.pinpop:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:#000;border-bottom:0}
+.pinpop b{display:block;font-size:15px;padding-right:18px}.pinpop .pi{color:var(--mute);margin-top:2px}
+.pinpop .px{position:absolute;right:4px;top:2px;border:0;background:none;font-size:20px;line-height:1;color:var(--mute);cursor:pointer;padding:4px}
+.pinpop .pb{display:flex;gap:6px;margin-top:8px}.pinpop .pb a,.pinpop .pb button{flex:1;height:34px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;border-radius:var(--r);text-decoration:none;cursor:pointer}
+.pinpop .pb a{background:#000;color:var(--green);border:0}.pinpop .pb button{background:#fff;border:1px solid #000;color:#000}
 .sopts{margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
 #sOpts,#qKind{flex-wrap:wrap;overflow:visible}
 nav.tabs button.on{color:var(--ink);border-top-color:var(--green)}
@@ -756,12 +762,15 @@ const KMap = {
     if (pts.length > 1) map.setBounds(bounds);
   }
 };
+/** 카카오맵 연결: 카카오 장소면 장소 상세 페이지, 아니면 이름+동네로 카카오맵 검색 */
+function kakaoMapUrl(t){ const id = String(t.id || ''); if (id.charAt(0) === 'K' && /^K\d+$/.test(id)) return 'https://place.map.kakao.com/' + id.slice(1);
+  return 'https://map.kakao.com/link/search/' + encodeURIComponent([t.name, t.dong || (t.region ? t.region + '시' : '')].filter(Boolean).join(' ')); }
 async function drawTargetMap(list){
   const box = $('#rList');
   if (!kakaoKey()) { box.innerHTML = `<div class="empty">지도를 쓰려면 카카오 JavaScript 키가 필요합니다.<br><span class="muted">관리자: Apps Script 스크립트 속성 <code>KAKAO_JS_KEY</code>에 넣고, 카카오 개발자 콘솔 → 플랫폼 → Web에 앱 주소를 등록하세요.</span></div>`; return; }
   const pts = list.filter(t => Number(t.lat) && Number(t.lng));
   box.innerHTML = `<div class="maplegend"><span><i class="g"></i>활동한 곳</span><span><i class="n"></i>아직 없음</span><span class="muted">${pts.length.toLocaleString()}곳 표시${list.length > pts.length ? ' · 위치 미확인 ' + (list.length - pts.length) + '곳' : ''}</span></div>
-    <div id="bigMap" class="map big"></div><div id="mapCard"></div>`;
+    <div id="bigMap" class="map big"></div>`;
   try { await KMap.load(); } catch(e){ box.innerHTML = '<div class="empty">지도를 불러오지 못했습니다. 카카오 개발자 콘솔에 앱 주소(도메인)가 등록됐는지 확인하세요.</div>'; return; }
   if (!pts.length) { $('#bigMap').outerHTML = '<div class="empty">위치 정보가 있는 곳이 없습니다.</div>'; return; }
   const el = $('#bigMap');
@@ -773,12 +782,24 @@ async function drawTargetMap(list){
   const markers = pts.map(t => {
     const pos = new kakao.maps.LatLng(t.lat, t.lng); bounds.extend(pos);
     const m = new kakao.maps.Marker({ position: pos, image: t.acts ? green : gray, title: t.name });
-    kakao.maps.event.addListener(m, 'click', () => {
-      $('#mapCard').innerHTML = targetCard(t);
-      $('#mapCard .tcard').onclick = () => openPlace(targetToPlace(t));
-    });
+    kakao.maps.event.addListener(m, 'click', () => openPin(t, pos));
     return m;
   });
+  /* 핀 → 말풍선(이름·간단 정보) → [카카오맵에서 보기] 또는 [활동 기록] */
+  let pop = null;
+  function openPin(t, pos){
+    if (pop) pop.setMap(null);
+    const div = document.createElement('div'); div.className = 'pinpop';
+    const info = [t.sub && t.sub !== '메뉴잇' ? t.sub : '', t.jobTitle ? '구인: ' + t.jobTitle : '', t.kind === 'menuit' ? '메뉴잇 사용' + (t.conf ? '(' + t.conf + ')' : '') : '', t.acts ? '활동 ' + t.acts + '회' : '활동 없음'].filter(Boolean).join(' · ');
+    div.innerHTML = `<button class="px" aria-label="닫기">×</button><b>${esc(t.name)}</b><div class="pi">${esc(t.road || t.addr || t.dong || '')}</div><div class="pi">${esc(info)}</div>
+      <div class="pb"><a href="${esc(kakaoMapUrl(t))}" target="_blank" rel="noopener">카카오맵에서 보기</a><button class="go">활동 기록</button></div>`;
+    div.querySelector('.px').onclick = () => { pop.setMap(null); pop = null; };
+    div.querySelector('.go').onclick = () => openPlace(targetToPlace(t));
+    ['mousedown', 'touchstart'].forEach(ev => div.addEventListener(ev, e => e.stopPropagation()));
+    pop = new kakao.maps.CustomOverlay({ position: pos, content: div, yAnchor: 1.32, zIndex: 9, clickable: true });
+    pop.setMap(map); map.panTo(pos);
+  }
+  kakao.maps.event.addListener(map, 'click', () => { if (pop) { pop.setMap(null); pop = null; } });
   clusterer.addMarkers(markers);
   if (pts.length > 1) map.setBounds(bounds);
   if (navigator.geolocation) $('#bigMap').insertAdjacentHTML('afterend', '<button class="btn sm ghost mt8" id="myLoc">내 위치로</button>');

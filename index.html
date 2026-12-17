@@ -68,7 +68,7 @@ header.top{transition:transform .22s ease}header.top.hide{transform:translateY(-
 header.top .t{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
 header.top .t::before{content:"";width:10px;height:10px;background:var(--green);display:inline-block}
 header.top .u{font-size:12px;color:rgba(255,255,255,.7);text-align:right;line-height:1.35}
-main{padding:16px 12px 104px}
+main{padding:16px 12px 140px}
 nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;background:none;border:0;border-top:3px solid transparent;padding:8px 0 10px;font-size:12px;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
 nav.tabs button .ic{font-size:18px;line-height:1;height:22px;display:inline-flex;align-items:center}
@@ -106,6 +106,13 @@ nav.tabs button .ic{font-size:18px;line-height:1;height:22px;display:inline-flex
 .pinpop .px{position:absolute;right:4px;top:2px;border:0;background:none;font-size:20px;line-height:1;color:var(--mute);cursor:pointer;padding:4px}
 .pinpop .pb{display:flex;gap:6px;margin-top:8px}.pinpop .pb a,.pinpop .pb button{flex:1;height:34px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;border-radius:var(--r);text-decoration:none;cursor:pointer}
 .pinpop .pb a{background:#000;color:var(--green);border:0}.pinpop .pb button{background:#fff;border:1px solid #000;color:#000}
+.rtools{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}.rtools .sortbtn{flex:1;margin:0}
+.fitbtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:0 10px;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.fitbtn i{width:16px;height:16px;border:1.5px solid var(--ash);border-radius:3px;display:inline-block;position:relative}
+.fitbtn.on{color:var(--ink);border-color:#000}.fitbtn.on i{background:var(--green);border-color:var(--green)}.fitbtn.on i:after{content:'';position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ovgrid.g4{grid-template-columns:repeat(4,1fr)}.ovgrid.g4 .ovc{padding:10px 6px}.ovgrid.g4 .ovc .v{font-size:20px}.ovgrid.g4 .ovc .s{font-size:10.5px}
+.hbar{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;margin:7px 0;font-size:13px}.hbar .hk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .hb{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.hbar .hb i{display:block;height:100%;background:var(--green)}.hbar b{text-align:right}
 .sopts{margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
 #sOpts,#qKind{flex-wrap:wrap;overflow:visible}
 nav.tabs button.on{color:var(--ink);border-top-color:var(--green)}
@@ -317,6 +324,8 @@ code{background:var(--soft);border-radius:var(--r);padding:2px 6px;font-size:13p
 .chips.city{gap:4px;flex-wrap:nowrap}.chips.city .chip{padding:0 7px;font-size:13px;height:36px}
 .chip.xtra{margin-left:auto;border-color:#000;font-weight:800}.chip.xtra.on{background:#000;color:var(--green)}
 .muitbar{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:10px 14px;margin-bottom:12px}
+.muitrow{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}.muitrow .muitbar{flex:1;margin:0;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px}
+.muitrow .btn{width:auto;flex:none;padding:0 12px;white-space:nowrap}
 .muitbar span{font-size:12px;font-weight:800;color:var(--mute)}.muitbar b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .muitbar.big b{font-size:24px}
 .msite.dim{opacity:.7}
@@ -648,7 +657,7 @@ function sortItems(list, key){
 }
 async function renderRadar(){
   const v = $('#v-radar'); const r = S.radar;
-  r.seg = '소상공인'; r.kind = r.kind || 'all';
+  r.seg = '소상공인'; r.kind = r.kind || 'all'; if (r.fitOnly === undefined) r.fitOnly = true;
   if (!r.sort || !(SORTS[r.seg] || []).concat(SORTS.common).some(x => x[0] === r.sort)) r.sort = DEFAULT_SORT[r.seg];
   v.innerHTML = `
     ${pushBanner()}
@@ -659,12 +668,13 @@ async function renderRadar(){
       <input class="inp" id="rQ" placeholder="이름·동·주소 검색" value="${esc(r.q)}">
       <div class="seg2 mini" id="rView"><button data-v="list" class="${r.view!=='map'?'on':''}">목록</button><button data-v="map" class="${r.view==='map'?'on':''}">지도</button></div>
     </div>
-    <button class="sortbtn" id="rSort">정렬: <b>${esc(sortLabel(r.seg, r.sort))}</b> ▾</button>
+    <div class="rtools"><button class="fitbtn ${r.fitOnly ? 'on' : ''}" id="rFit"><i></i>테이블오더 적합 매장만</button><button class="sortbtn" id="rSort">정렬: <b>${esc(sortLabel(r.seg, r.sort))}</b> ▾</button></div>
     <div id="rList"><div class="spinner"></div></div>`;
   bindPushBanner();
   $$('#rCity .chip[data-v]').forEach(b => b.onclick = () => { r.region = b.dataset.v; r.page = 1; renderRadar(); });
   $$('#rView button').forEach(b => b.onclick = () => { r.view = b.dataset.v; $$('#rView button').forEach(x => x.classList.toggle('on', x === b)); drawTargets(); });
   $('#rSort').onclick = openSortSheet;
+  $('#rFit').onclick = () => { r.fitOnly = !r.fitOnly; $('#rFit').classList.toggle('on', r.fitOnly); r.page = 1; drawTargets(); };
   let qh; $('#rQ').oninput = e => { clearTimeout(qh); qh = setTimeout(() => { r.q = e.target.value.trim(); r.page = 1; drawTargets(); }, 250); };
   const key = 'S|' + r.region;
   if (S.tcache && S.tcache.key === key && Date.now() - S.tcache.at < 60000) { drawTargets(); return; }
@@ -682,7 +692,10 @@ function openSortSheet(){
   $$('#modalBody .sortopt').forEach(b => b.onclick = () => { r.sort = b.dataset.v; r.page = 1; closeModal(); $('#rSort').innerHTML = `정렬: <b>${esc(sortLabel(r.seg, r.sort))}</b> ▾`; drawTargets(); });
 }
 const SKIND = [['all', '전체'], ['job', '구인 매장'], ['menuit', '메뉴잇 매장'], ['acted', '활동한 곳']];
-const skindOk = (t, k) => k === 'all' || (k === 'acted' ? t.acts > 0 : t.kind === k);
+/** 테이블오더 적합: 앉아서 먹는 식당·주점 위주. 카페·디저트·포장/배달 전문·패스트푸드는 뺌 (구인 매장에만 적용) */
+const TO_UNFIT = ['카페', '커피', '디저트', '베이커리', '제과', '제빵', '빵', '도넛', '아이스크림', '빙수', '와플', '탕후루', '쥬스', '주스', '스무디', '공차', '도시락', '김밥', '샌드위치', '토스트', '샐러드', '배달', '포장', '테이크아웃', '픽업', '반찬', '떡', '편의점', '마트', '급식', '푸드트럭', '버거', '서브웨이'];
+const toFit = t => t.kind !== 'job' || !TO_UNFIT.some(k => (String(t.name) + ' ' + String(t.sub || '')).toLowerCase().includes(k));
+const skindOk = (t, k) => (!S.radar.fitOnly || toFit(t)) && (k === 'all' || (k === 'acted' ? t.acts > 0 : t.kind === k));
 function filteredTargets(){
   const r = S.radar; let list = ((S.tcache && S.tcache.items) || []).filter(t => skindOk(t, r.kind || 'all'));
   if (r.q) list = list.filter(a => (a.name + ' ' + (a.dong||'') + ' ' + (a.addr||'') + ' ' + (a.road||'') + ' ' + (a.sub||'')).includes(r.q));
@@ -725,7 +738,7 @@ function targetCard(t){
   return `<button class="card deco tcard plink" data-id="${esc(t.id)}">
     <div class="trow">
       <div class="tmain">
-        <div><span class="pill">${esc(t.region)}시</span>${(t.tags || []).filter(x => x !== t.sub || t.seg !== '빌라/연립').map(x => ` <span class="pill ${x==='구인 중'||x==='메뉴잇'?'st-신규':''}">${esc(x)}</span>`).join('')}${t.seg === '빌라/연립' && t.sub ? ` <span class="pill">${esc(t.sub)}</span>` : ''}</div>
+        <div><span class="pill">${esc(t.region)}시</span>${(t.tags || []).filter(x => (x !== t.sub || t.seg !== '빌라/연립') && x !== '신규 개업').map(x => ` <span class="pill ${x==='구인 중'||x==='메뉴잇'?'st-신규':''}">${esc(x)}</span>`).join('')}${t.seg === '빌라/연립' && t.sub ? ` <span class="pill">${esc(t.sub)}</span>` : ''}</div>
         <div class="tname">${esc(t.name)}</div>
         <div class="sub">${esc(t.road || t.addr || t.dong || (t.noLoc ? '위치 미확인' : ''))}</div>
         <div class="muted">${esc(targetFacts(t))}</div>${t.link ? `<a class="linkbtn2" data-link href="${esc(t.link)}" target="_blank" rel="noopener" style="display:inline-block;margin:4px 0 0">근거 보기 ›</a>` : ''}
@@ -1142,21 +1155,18 @@ function mdShort(s){ return s ? Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 
 async function renderTF(tf){
   const T = TFS[tf], st = S.tf[tf], v = $('#v-' + T.key);
   v.innerHTML = `${pushBanner()}${tfHead(tf)}
-    ${cityChips('tfCity' + tf, st.region, `<button class="chip xtra ${st.ended ? 'on' : ''}" id="tfEnd${tf}">종료 Site</button>`)}
+    ${cityChips('tfCity' + tf, st.region, `<button class="chip xtra ${st.ended ? 'on' : ''}" id="tfEnd${tf}">${st.ended ? '‹ 운영 Site' : '종료 Site'}</button>`)}
     <div id="tfSum${tf}" class="mt12"></div>
-    <div class="toolbar"><input class="inp" id="tfQ${tf}" placeholder="${T.unit}·대리점·영업자 검색" value="${esc(st.q)}"><button class="btn sm" id="tfAdd${tf}">＋ 운영 Site 등록</button></div>
-    <div id="tfList${tf}" class="mt12"><div class="spinner"></div></div>`;
+    <div id="tfList${tf}"><div class="spinner"></div></div>`;
   bindPushBanner();
   $$('#tfCity' + tf + ' .chip[data-v]').forEach(b => b.onclick = () => { st.region = b.dataset.v; renderTF(tf); });
   $('#tfEnd' + tf).onclick = () => { st.ended = !st.ended; renderTF(tf); };
-  let qh; $('#tfQ' + tf).oninput = e => { clearTimeout(qh); qh = setTimeout(() => { st.q = e.target.value.trim(); drawSites(tf); }, 200); };
-  $('#tfAdd' + tf).onclick = () => siteSheet(tf);
   try { const d = await call('sites', { tf, region: st.region, view: st.ended ? 'ended' : 'active' }); st.items = d.items; st.upcoming = d.upcoming || []; st.endedCount = d.endedCount || 0; drawSites(tf); }
   catch(e){ $('#tfList' + tf).innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 function drawSites(tf){
   const T = TFS[tf], st = S.tf[tf], all = st.items || [];
-  const flt = arr => st.q ? arr.filter(x => (x.name + ' ' + (x.agency || '') + ' ' + (x.player || '') + ' ' + (x.addr || '')).includes(st.q)) : arr;
+  const flt = arr => arr;
   const list = flt(all);
   const box = $('#tfList' + tf);
   if (st.ended) {
@@ -1165,10 +1175,11 @@ function drawSites(tf){
   } else {
     const done3 = all.filter(x => msDone(x.today, tf)).length, started = all.filter(x => x.today && x.today.done).length;
     const sales = [0, 0, 0, 0]; all.forEach(x => { if (x.today && x.today.step3) x.today.step3.sales.forEach((n, i) => sales[i] += n); });
-    $('#tfSum' + tf).innerHTML = `<div class="sumrow" style="grid-template-columns:1fr 1fr 1fr"><div><b>${all.length}</b><span>운영 Site</span></div><div><b>${done3}</b><span>미션 완료</span></div><div><b>${started - done3}</b><span>진행 중</span></div></div>
-      <div class="muitbar"><span>오늘 실적 (MUIT)</span><b>${muit(sales)}</b></div>`;
+    $('#tfSum' + tf).innerHTML = `<div class="sumrow" style="grid-template-columns:1fr 1fr 1fr"><div><b>${all.length}</b><span>운영 Site</span></div><div><b>${done3}</b><span>미션 완료</span></div><div><b>${all.length - done3}</b><span>진행 중</span></div></div>
+      <div class="muitrow"><div class="muitbar"><span>오늘 실적 (MUIT)</span><b>${muit(sales)}</b></div><button class="btn sm" id="tfAdd${tf}">＋ 운영 Site 등록</button></div>`;
+    $('#tfAdd' + tf).onclick = () => siteSheet(tf);
     const up = flt(st.upcoming || []);
-    box.innerHTML = (list.length ? list.map(siteCard).join('') : `<div class="empty">${all.length ? '조건에 맞는 Site가 없습니다.' : `운영 중인 ${T.unit}이 없습니다.<br><span class="muted">"＋ 운영 Site 등록"으로 추가하세요.</span>`}</div>`)
+    box.innerHTML = (list.length ? list.map(siteCard).join('') : `<div class="empty">${all.length ? '조건에 맞는 Site가 없습니다.' : `운영 중인 Site가 없습니다.<br><span class="muted">오른쪽 위 "＋ 운영 Site 등록"으로 추가하세요.</span>`}</div>`)
       + (up.length ? `<div class="h3">시작 전 <span class="muted" style="font-size:14px">${up.length}곳</span></div>${up.map(siteCard).join('')}` : '');
   }
   $$('#tfList' + tf + ' .msite').forEach(c => c.onclick = () => show({ v: 'mission', tf, id: c.dataset.id }));
@@ -1338,16 +1349,19 @@ function reportText(d){
   (memo.length ? memo.map(t => '-' + t.replace(/^-\s*/, '')) : ['-']).forEach(t => L.push(t));
   return L.join('\n');
 }
-function showReport(saved){
-  const txt = reportText(S.ms.data);
-  modal(`<h3>${saved ? '저장 완료' : '보고 문구'}</h3><div class="muted">아래 문구를 복사해서 붙여넣으세요.</div>
-    <pre class="rpt" id="rptT">${esc(txt)}</pre>
-    <div class="acts"><button class="btn ghost" data-close>닫기</button><button class="btn" id="rptCopy">복사</button></div>`);
-  $('#rptCopy').onclick = async () => {
+function showReport(saved){ copyPopup(saved ? '저장 완료' : '보고 문구', '아래 문구를 복사해서 붙여넣으세요.', reportText(S.ms.data)); }
+/** 저장·접수 완료 공통 팝업: 정리된 문구 + 복사 (A·B-TF 실적, BOB 접수) */
+function copyPopup(title, sub, txt, extra){
+  modal(`<h3>${esc(title)}</h3><div class="muted">${esc(sub)}</div>
+    ${txt ? `<pre class="rpt" id="rptT">${esc(txt)}</pre>` : ''}
+    <div class="acts"><button class="btn ghost" data-close>닫기</button>${txt ? '<button class="btn" id="rptCopy">복사</button>' : ''}</div>
+    ${(extra || []).map((x, i) => `<button class="linkbtn2" data-x="${i}" style="display:block;margin:12px auto 0">${esc(x[0])} ›</button>`).join('')}`);
+  if ($('#rptCopy')) $('#rptCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(txt); }
     catch(e){ const r = document.createRange(); r.selectNodeContents($('#rptT')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); sel.removeAllRanges(); }
     toast('복사했습니다.');
   };
+  $$('#modalBody [data-x]').forEach(b => b.onclick = () => { closeModal(); setTimeout(() => extra[Number(b.dataset.x)][1](), 80); });
 }
 
 /* =========================================================
@@ -1365,12 +1379,13 @@ async function renderTfDash(){
 function drawTfDash(){
   const q = S.tdash, d = q.data, day = d.period === 'day';
   const ov = (tf, k, val, sub) => `<button class="ovc ${q.tf===tf?'on':''}" data-tf="${tf}"><div class="k">${k}</div><div class="v">${val}</div><div class="s">${sub}</div></button>`;
-  let html = `<div class="ovgrid">
-      ${ov('A', 'A-TF', d.A.sum + '건', day ? `완료 ${d.A.done3}/${d.A.sites.length}` : `${d.A.sites.length} Site`)}
-      ${ov('B', 'B-TF', d.B.sum + '건', day ? `완료 ${d.B.done3}/${d.B.sites.length}` : `${d.B.sites.length} Site`)}
-      ${ov('S', 'S-TF', d.S.count + '건', `긍정 ${d.S.cnt['긍정'] || 0} · ${d.S.people}명`)}
+  let html = `<div class="ovgrid g4">
+      ${ov('A', 'A-TF 실적', d.A.sum + '건', day ? `완료 ${d.A.done3}/${d.A.sites.length}` : `${d.A.sites.length} Site`)}
+      ${ov('B', 'B-TF 실적', d.B.sum + '건', day ? `완료 ${d.B.done3}/${d.B.sites.length}` : `${d.B.sites.length} Site`)}
+      ${ov('S', 'S-TF 활동', d.S.count + '건', `긍정 ${d.S.cnt['긍정'] || 0}`)}
+      ${ov('P', 'BOB 접수', (d.P ? d.P.count : 0) + '건', d.P ? `MIT ${d.P.byCat.mit} · SMB ${d.P.byCat.smb}` : '')}
     </div>`;
-  html += q.tf === 'S' ? sDash(d.S) : mDash(q.tf, d[q.tf], day);
+  html += q.tf === 'S' ? sDash(d.S) : q.tf === 'P' ? pDash(d.P) : mDash(q.tf, d[q.tf], day);
   $('#dBody').innerHTML = html;
   $$('#dBody .ovc').forEach(b => b.onclick = () => { q.tf = b.dataset.tf; drawTfDash(); });
   $$('#dBody [data-ph]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await call('missionPhoto', { siteId: b.dataset.ph, date: d.date }); b.outerHTML = `<img src="${r.dataUrl}" alt="스케줄 사진" style="width:100%;margin-top:6px;border-radius:2px">`; } catch(e){ toast(e.message); b.disabled = false; } });
@@ -1404,6 +1419,17 @@ function mDash(tf, D, day){
   if (ph.length) h += `<div class="card"><div class="h3 flush">스케줄 <span class="muted" style="font-size:13px">${ph.length}곳</span></div>${ph.map(r => `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(r.today.step1.at)}</span></div><button class="btn ghost sm mt8" data-ph="${esc(r.id)}">사진 보기</button></div>`).join('')}</div>`;
   return h;
 }
+function pDash(D){
+  if (!D) return '<div class="empty">BOB 접수 정보를 불러오지 못했습니다.</div>';
+  const top = (o, n) => Object.keys(o || {}).map(k => [k, o[k]]).sort((a, b) => b[1] - a[1]).slice(0, n || 8);
+  const bars = (o, unit) => { const t = top(o); const mx = t.length ? t[0][1] : 1; return t.length ? t.map(([k, v]) => `<div class="hbar"><span class="hk">${esc(k)}</span><span class="hb"><i style="width:${Math.max(6, v / mx * 100)}%"></i></span><b>${v}${unit || ''}</b></div>`).join('') : '<div class="muted">없음</div>'; };
+  let h = `<div class="sumrow" style="grid-template-columns:repeat(3,1fr)"><div><b>${D.count}</b><span>접수</span></div><div><b>${D.byCat.mit}</b><span>모바일·인터넷·TV</span></div><div><b>${D.byCat.smb}</b><span>소상공인</span></div></div>`;
+  h += `<div class="card"><div class="h3 flush">관심 상품</div>${bars(D.products, '건')}</div>`;
+  h += `<div class="card"><div class="h3 flush">소속별 접수</div>${bars(D.depts, '건')}</div>`;
+  h += `<div class="card"><div class="h3 flush">처리 상태</div>${bars(D.status, '건')}</div>`;
+  h += `<div class="card"><div class="h3 flush">접수 목록</div>${D.items.length ? D.items.map(x => `<div class="dcard"><div class="hd"><b>${esc(x.title)}</b><span class="pill">${x.cat === 'smb' ? 'SMB' : 'MIT'}</span><span class="pl">${esc(x.who)}${x.dept ? ' · ' + esc(x.dept) : ''}</span><span class="tm">${esc(x.at)}</span></div><div class="bd">${esc(x.products || '')} · <b>${esc(x.status)}</b></div></div>`).join('') : '<div class="empty">접수가 없습니다.</div>'}</div>`;
+  return h;
+}
 function sDash(D){
   const c = D.cnt || {};
   let h = `<div class="sumrow" style="grid-template-columns:repeat(3,1fr)"><div><b>${D.count}</b><span>활동</span></div><div><b>${c['방문'] || 0}</b><span>방문</span></div><div><b>${c['전화'] || 0}</b><span>전화</span></div></div>
@@ -1419,7 +1445,7 @@ const BOBC = {
   mit: { k: 'mit', icon: 'MIT', label: '모바일·인터넷·TV', desc: '지인·고객의 통신 상품 관심 연결' },
   smb: { k: 'smb', icon: 'SMB', label: '소상공인', desc: '매장 하이오더·POS·인터넷 등 연결' }
 };
-const BOBL = { mit: ['아이폰 듀오','모바일','유심','인터넷','TV'], smb: ['하이오더','서빙로봇','POS','CCTV','모바일','인터넷','TV','전화','기타'], carriers: ['KT','SKT','LGU+','알뜰폰','모름'] };
+const BOBL = { mit: ['모바일','유심','인터넷','TV'], smb: ['하이오더','서빙로봇','POS','CCTV','모바일','인터넷','TV','전화','기타'], carriers: ['KT','SKT','LGU+','알뜰폰','모름'] };
 function bobRepDefaults(){ return { repName: S.user.name, repDept: S.user.dept, repTel: store.get('bob.tel') || '' }; }
 async function renderBob(){
   const v = $('#v-bob');
@@ -1574,8 +1600,8 @@ async function sendBob(st){
     const r = await call('bobSubmit', Object.assign({}, f, { cat: st.cat }));
     store.set('bob.tel', f.repTel || '');
     S.bob = null;
-    const done = { v: 'bobDone', track: r.track, label: r.label, text: r.text || '' }; history.replaceState(done, ''); S.navState = done;
-    renderBobDone(S.navState);
+    const home = { v: 'tab', tab: 'bob' }; history.replaceState(home, ''); show(home, true);
+    copyPopup(`${r.label} 접수 완료`, `추적번호 ${r.track} · 아래 접수 내용을 복사해서 붙여넣으세요.`, r.text || '', [['내 접수 보기', () => show({ v: 'bobMine' })]]);
   } catch(e){ toast(e.message, 3500); b.disabled = false; b.textContent = '접수하기'; }
 }
 function renderBobDone(st){
@@ -2033,6 +2059,9 @@ const Mock = (function(){
         out[tf] = { sites: list, total, sum: sum4(total), goalSum: list.reduce((n, o) => n + o.goalSum, 0), done3: list.filter(o => o.today && o.today.complete).length, started: list.filter(o => o.today && o.today.done).length }; });
       const sa = acts.filter(a => a.seg === '소상공인' && inP(String(a.date || a.at || '').slice(0, 10))); const cnt = {}; sa.forEach(a => { cnt[a.type] = (cnt[a.type] || 0) + 1; cnt[a.result] = (cnt[a.result] || 0) + 1; });
       out.S = { count: sa.length, cnt, people: new Set(sa.map(a => a.emp)).size, items: sa.slice(0, 50).map(a => ({ at: String(a.at || '').slice(5, 16).replace('T', ' '), place: a.place || a.target || '', region: a.region || '', name: a.name || '', type: a.type, result: a.result, memo: a.memo || '' })) };
+      { const bp = bobs.filter(x => inP(String(x.at).slice(0, 10))); const prod = {}, dept = {}, st = {}, by = { mit: 0, smb: 0 };
+        bp.forEach(x => { by[x.cat]++; String(x.products || '').split(', ').filter(Boolean).forEach(k => prod[k] = (prod[k] || 0) + 1); dept[x.dept || '(미기재)'] = (dept[x.dept || '(미기재)'] || 0) + 1; st[x.status || '접수'] = (st[x.status || '접수'] || 0) + 1; });
+        out.P = { count: bp.length, byCat: by, products: prod, depts: dept, status: st, items: bp.slice(0, 50).map(x => ({ at: String(x.at).slice(5), cat: x.cat, title: x.title, who: x.who, dept: x.dept, products: x.products, status: x.status || '접수' })) }; }
       return ok(out); }
     if (action === 'bobSubmit') {
       const pre = { mit: 'MIT', smb: 'SMB' }[p.cat]; if (!pre) return fail('접수 종류를 선택하세요.');
@@ -2050,7 +2079,7 @@ const Mock = (function(){
       const text = '[P&S] ' + label + ' 접수 ' + track + '\n' + (p.cat === 'building' ? '건물: ' + p.bname : p.cat === 'smb' ? '매장: ' + p.shop + ' · ' + p.products.join(', ') : '관심상품: ' + p.products.join(', ') + ' · 통신사 ' + (p.carrier || '모름')) + '\n보고: ' + (p.repName || u.name) + (p.repDept ? '(' + p.repDept + ')' : '') + (p.cat !== 'building' ? '\n' + (p.route === 2 ? '② ' + (p.agency || '') : '①') : '');
       return ok({ track, label, text, sent: { telegram: false, push: 1 } });
     }
-    if (action === 'bobAnalyze') { const t = String(p.text || ''); const list = p.cat === 'smb' ? ['하이오더','서빙로봇','POS','CCTV','모바일','인터넷','TV','전화','기타'] : ['아이폰 듀오','모바일','유심','인터넷','TV']; return ok({ ai: true, products: list.filter(x => t.includes(x)), carrier: /SKT|에스케이/.test(t) ? 'SKT' : '', memo: t.replace(/01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) }); }
+    if (action === 'bobAnalyze') { const t = String(p.text || ''); const list = p.cat === 'smb' ? ['하이오더','서빙로봇','POS','CCTV','모바일','인터넷','TV','전화','기타'] : ['모바일','유심','인터넷','TV']; return ok({ ai: true, products: list.filter(x => t.includes(x)), carrier: /SKT|에스케이/.test(t) ? 'SKT' : '', memo: t.replace(/01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) }); }
     if (action === 'bobMine') return ok({ items: bobs.filter(x => x.emp === u.emp) });
     if (action === 'bobRecent') { const by = { mit: 0, smb: 0 }; bobs.forEach(x => by[x.cat]++); return ok({ month: bobs.length, byCat: by, items: bobs.slice(0, 15).map(x => ({ cat: x.cat, label: x.label, at: x.at, who: x.who, dept: x.dept, products: x.products })) }); }
     if (action === 'deleteActivity') { const i = acts.findIndex(x => x.id === p.id); if (i < 0) return fail('활동을 찾을 수 없습니다.'); if (!canEditAct(u, acts[i])) return fail('본인 기록 또는 관리자만 삭제할 수 있습니다.'); acts.splice(i, 1); return ok({ ok: true }); }

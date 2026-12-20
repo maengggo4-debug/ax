@@ -928,10 +928,8 @@ function infoRows(rows){
 }
 async function renderPlace(){
   const v = $('#v-sub'); const x = S.place; const f = S.form;
-  const srcLabel = { apt: '아파트 목록', villa: '빌라/연립 목록', shop: '소상공인 목록', kakao: '지도 검색', manual: '직접 입력', radar: '영업기회' }[x.src] || '';
   v.innerHTML = `<button class="back" id="pBack">‹ 뒤로</button>
     <div class="card deco phead">
-      <div><span class="seg ${esc(segCls(x.seg))}">${esc(x.seg || '미분류')}</span> <span class="muted">${esc(srcLabel)}</span></div>
       <div class="pname">${esc(x.name)}</div>
       <div class="sub">${esc(x.road || x.addr || '')}</div>
       <div id="pInfo"></div>
@@ -939,13 +937,13 @@ async function renderPlace(){
     </div>
     <div class="card" id="fCard"><div class="h3 flush">${f.editId ? '활동 수정' : '활동 기록'}</div>
       <button id="btnMic" class="mic" type="button"><span class="dot"></span><span id="micTxt">눌러서 말하기</span></button>
-      <div class="hint" id="micHint">${S.boot.config && S.boot.config.aiEnabled ? '말을 마치면 AI가 활동 유형·결과·키맨 직위·메모 요약을 채웁니다.' : '말하면 활동 유형·결과·메모 요약이 자동으로 채워집니다.'} 직접 써도 됩니다.</div>
-      <label class="sub mt12" for="voice" style="display:block">받아쓴 내용</label>
+      <div class="hint" id="micHint">말하면 유형·결과·메모가 자동으로 채워집니다.</div>
+      <label class="sub mt12" for="voice" style="display:block">내용</label>
       <textarea id="voice" class="voice mt8" placeholder="예) 관리소장님 면담, 인터넷 약정 3월 만료라 관심 있음. 다음 주에 견적 드리기로 함">${esc(f.text)}</textarea>
-      <div class="field"><label for="fMemo">메모 요약</label>
-        <textarea id="fMemo" class="voice" style="min-height:64px" placeholder="팀에 공유될 메모">${esc(f.memo)}</textarea></div>
+      <div class="field"><label for="fMemo">메모</label>
+        <textarea id="fMemo" class="voice" style="min-height:64px" placeholder="메모">${esc(f.memo)}</textarea></div>
       <div id="fFields"></div>
-      <button id="btnSave" class="btn red mt16">${f.editId ? '수정 저장' : '기록하고 공유'}</button>
+      <button id="btnSave" class="btn red mt16">저장</button>
       ${f.editId ? '<button class="btn ghost mt8" id="btnCancelEdit">수정 취소</button>' : ''}
       <div id="afterSave"></div>
     </div>
@@ -971,7 +969,7 @@ function drawPlaceInfo(d){
   if (tt && tt.jobUrl) html += `<a class="btn sm ghost mt8" href="${esc(tt.jobUrl)}" target="_blank" rel="noopener">구인 공고 보기</a>`;
   if (String(x.id).charAt(0) === 'S') { const o = (tt && tt.to) || null; const g = toTag({ seg: '소상공인', to: o });
     html += `<div class="tobox"><div class="r1"><span class="pill ${g.cls}">${esc(g.txt)}</span>${o && o.d ? `<span class="muted">확인 ${esc(md(o.d))}</span>` : ''}<button class="linkbtn2" id="toRe" style="margin:0 0 0 auto">다시 확인</button></div>
-      ${o && o.e ? `<div class="sub">${esc(o.e)}</div>` : '<div class="sub">블로그 후기로 테이블오더 사용 여부를 확인합니다.</div>'}${o && o.src ? `<a class="linkbtn2" href="${esc(String(o.src).split('\n')[0].split(' ').pop())}" target="_blank" rel="noopener" style="margin:4px 0 0">근거 후기 보기 ›</a>` : ''}</div>`; }
+      ${o && o.e ? `<div class="sub">${esc(o.e)}</div>` : ''}${o && o.src ? `<a class="linkbtn2" href="${esc(String(o.src).split('\n')[0].split(' ').pop())}" target="_blank" rel="noopener" style="margin:4px 0 0">근거 후기 보기 ›</a>` : ''}</div>`; }
   $('#pInfo').innerHTML = html;
   if ($('#toRe')) $('#toRe').onclick = async () => { const b = $('#toRe'); b.disabled = true; b.textContent = '확인 중…';
     try { const r = await call('checkTorder', { id: x.id }); if (!d) d = { target: x.t || {} }; d.target = Object.assign({}, d.target || {}, { to: r.to }); if (x.t) x.t.to = r.to;
@@ -980,14 +978,14 @@ function drawPlaceInfo(d){
 }
 async function loadPlaceHistory(){
   const x = S.place;
-  if (!x.id || (!x.saved && (x.src === 'kakao' || x.src === 'manual'))) { $('#pHist').innerHTML = '<div class="empty sm">아직 기록된 활동이 없습니다. 첫 기록을 남겨보세요.</div>'; return; }
+  if (!x.id || (!x.saved && (x.src === 'kakao' || x.src === 'manual'))) { $('#pHist').innerHTML = '<div class="empty sm">아직 기록이 없습니다.</div>'; return; }
   try {
     const d = await call('placeDetail', { id: x.id });
     if (d.place && !x.lat && d.place.lat) { x.lat = d.place.lat; x.lng = d.place.lng; KMap.show($('#pMap'), [x]); }
     if (d.target || d.apt) drawPlaceInfo(d.target ? d : { target: { info: d.apt ? [['세대수', d.apt.hh ? d.apt.hh.toLocaleString() + '세대' : ''], ['사용승인', d.apt.useDate], ['시공사', d.apt.builder], ['관리사무소', d.apt.tel]] : [] } });
     S.placeActs = d.acts;
     $('#pHist').innerHTML = d.acts.length ? '<div class="timeline">' + d.acts.map(actItem).join('') + '</div>'
-      : '<div class="empty sm">아직 기록된 활동이 없습니다. 첫 기록을 남겨보세요.</div>';
+      : '<div class="empty sm">아직 기록이 없습니다.</div>';
     bindActItems('#pHist', d.acts, () => loadPlaceHistory());
   } catch(e){ $('#pHist').innerHTML = `<div class="empty sm">${esc(e.message)}</div>`; }
 }
@@ -1056,7 +1054,7 @@ const AI = {
     if (this.busy) h.innerHTML = '<b>AI가 분석하는 중…</b>';
     else if (this.state === 'ok') h.innerHTML = 'AI가 채웠습니다. 틀린 곳은 눌러서 고치세요.';
     else if (this.state && this.state.indexOf('fail:') === 0) h.textContent = 'AI 분석을 못 해서 기본 규칙으로 채웠습니다. (' + this.state.slice(5) + ')';
-    const lb = $('label[for=fMemo]'); if (lb && S.form) lb.innerHTML = '메모 요약' + (S.form.auto.memo && !S.form.touched.memo ? `<span class="auto">${S.form.auto.memo === 'ai' ? 'AI' : '자동'}</span>` : '');
+    const lb = $('label[for=fMemo]'); if (lb && S.form) lb.innerHTML = '메모' + (S.form.auto.memo && !S.form.touched.memo ? `<span class="auto">${S.form.auto.memo === 'ai' ? 'AI' : '자동'}</span>` : '');
   }
 };
 function refreshMemo(){
@@ -1149,7 +1147,7 @@ async function saveActivity(){
     const place = { id: x.id, name: x.name, addr: x.addr, road: x.road, lat: x.lat, lng: x.lng, category: x.category, seg: x.seg };
     const r = await call('saveActivity', Object.assign({ seg: x.seg, target: x.name, oppId: x.oppId || '', place }, common));
     const showBob = f.result === '긍정';
-    toast('저장했습니다. 활동 탭에 공유됐어요.');
+    toast('저장했습니다.');
     if (r.placeId) { x.id = r.placeId; x.saved = true; history.replaceState({ v: 'place', place: x }, ''); S.navState = { v: 'place', place: x }; }
     S.tcache = null;
     startForm(); f.placeId = x.id;

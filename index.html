@@ -113,6 +113,14 @@ nav.tabs button .ic{font-size:18px;line-height:1;height:22px;display:inline-flex
 .ovgrid.g4{grid-template-columns:repeat(4,1fr)}.ovgrid.g4 .ovc{padding:10px 6px}.ovgrid.g4 .ovc .v{font-size:20px}.ovgrid.g4 .ovc .s{font-size:10.5px}
 .hbar{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;margin:7px 0;font-size:13px}.hbar .hk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hbar .hb{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.hbar .hb i{display:block;height:100%;background:var(--green)}.hbar b{text-align:right}
+body.dealer nav.tabs,body.dealer #fab,body.dealer #btnMe,body.dealer #qdial,body.dealer #qdim{display:none!important}
+body.dealer main{padding-bottom:40px}
+.pinin{font-size:24px;letter-spacing:12px;text-align:center;font-weight:800}
+.err{color:var(--err);font-weight:700;font-size:13px;margin-top:8px}
+.lnkbox{border:1px solid var(--line);border-radius:var(--r);background:var(--soft);padding:12px;margin-top:10px}
+.lnkbox .lk{font-size:12.5px;word-break:break-all;color:var(--mute)}
+.pinv{display:flex;align-items:baseline;gap:10px;margin-top:8px}.pinv span{font-size:12px;font-weight:800;color:var(--mute)}.pinv b{font-size:30px;letter-spacing:8px}
+.siteacts .btn{padding:0 6px}
 .sopts{margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
 #sOpts,#qKind{flex-wrap:wrap;overflow:visible}
 nav.tabs button.on{color:var(--ink);border-top-color:var(--green)}
@@ -471,12 +479,15 @@ const store = {
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
 
+const DEALER_MAP = { mission: 'dGet', saveMission: 'dSave', missionPhoto: 'dPhoto' };
 function call(action, payload){
+  if (S.dealer) { if (!DEALER_MAP[action] && !/^d[A-Z]/.test(action)) return Promise.reject(new Error('대리점 입력 화면에서는 쓸 수 없는 기능입니다.'));
+    action = DEALER_MAP[action] || action; payload = Object.assign({}, payload || {}, { k: S.dealer.k, pin: S.dealer.pin, name: S.dealer.name }); }
   return new Promise((resolve, reject) => {
     const done = (s) => {
       let r; try { r = JSON.parse(s); } catch(e){ reject(new Error('응답 형식 오류')); return; }
       if (r.ok) resolve(r.data);
-      else { if (r.auth) forceLogout(); reject(new Error(r.error || '오류')); }
+      else { if (r.auth && !S.dealer) forceLogout(); reject(new Error(r.error || '오류')); }
     };
     if (!LIVE) { setTimeout(() => { try { done(Mock.api(S.token, action, payload || {})); } catch(e){ reject(e); } }, 180); return; }
     fetch(CFG.apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: S.token, action, payload: payload || {} }) })
@@ -589,6 +600,7 @@ const Nav = {
 function modal(html){ $('#modalBody').innerHTML = html; $('#modal').classList.remove('hidden'); history.pushState({ modal: true }, ''); }
 function closeModal(fromPop){ if ($('#modal').classList.contains('hidden')) return; $('#modal').classList.add('hidden'); if (!fromPop) { Nav.skip = true; history.back(); } }
 function show(st, fromPop){
+  if (S.dealer && st.v !== 'mission' && st.v !== 'dpin') return;
   if (!fromPop) history.pushState(st, '');
   S.navState = st;
   const view = st.v === 'tab' ? st.tab : 'sub';
@@ -599,6 +611,7 @@ function show(st, fromPop){
   else if (st.v === 'place') { S.place = st.place; if (!S.form || S.form.placeId !== st.place.id || !st.keepForm) startForm(st.edit); renderPlace(); }
   else if (st.v === 'search') renderSearch();
   else if (st.v === 'mission') renderMission(st);
+  else if (st.v === 'dpin') renderDealerPin();
   else if (st.v === 'bobForm') renderBobForm(st);
   else if (st.v === 'bobMine') renderBobMine();
   else if (st.v === 'bobDone') renderBobDone(st);
@@ -1265,12 +1278,15 @@ function drawMission(st){
   v.innerHTML = `<button class="back" id="mBack">‹ 뒤로</button>
     <div class="tfhead"><span class="badge">${esc(x.tf)}-TF</span><div class="h2">${esc(x.name)}</div></div>
     <div class="tfdesc">${esc(info)}${x.goal && sum4(x.goal) ? `<br>기간 목표 (M/U/I/T) <b>${esc(x.goal.join(' / '))}</b>` : ''}</div>
-    ${x.canEdit ? '<div class="siteacts"><button class="btn ghost sm" id="mEdit">수정</button><button class="btn ghost sm danger" id="mDel">삭제</button></div>' : ''}
+    ${x.canEdit ? '<div class="siteacts"><button class="btn ghost sm" id="mEdit">수정</button><button class="btn ghost sm danger" id="mDel">삭제</button><button class="btn ghost sm" id="mLink">대리점 링크</button></div>' : ''}
+    ${S.dealer ? `<div class="muted" style="margin:6px 0">작성자: <b>${esc(S.dealer.name)}</b> · <button class="linkbtn2" id="dOut" style="display:inline;margin:0">다른 이름으로</button></div>` : ''}
     <div class="dayban"><b>${todayKo()}</b><span class="prog">${msDone(n.done ? n : null, x.tf) ? '<em>완료</em>' : `완료 <em>${done}</em>/${steps.length}`}</span></div>
     ${steps.map(sp => stepCard(sp[0], sp[1], n)).join('')}
-    ${n.step3 ? '<button class="btn ghost mt12" id="mRpt">보고 문구 보기 · 복사</button>' : ''}
+    ${n.step3 && !S.dealer ? '<button class="btn ghost mt12" id="mRpt">보고 문구 보기 · 복사</button>' : ''}
     <div style="height:16px"></div>`;
-  $('#mBack').onclick = goBack;
+  $('#mBack').onclick = goBack; if (S.dealer) $('#mBack').remove();
+  if ($('#mLink')) $('#mLink').onclick = () => openSiteLink(x);
+  if ($('#dOut')) $('#dOut').onclick = () => { store.del('ax_dpin_' + S.dealer.k); S.dealer.pin = ''; const st = { v: 'dpin' }; history.replaceState(st, ''); S.navState = st; renderDealerPin(); };
   if ($('#mEdit')) $('#mEdit').onclick = () => siteSheet(x.tf, x);
   if ($('#mDel')) $('#mDel').onclick = () => deleteSiteAsk(x);
   if ($('#mRpt')) $('#mRpt').onclick = () => showReport(false);
@@ -1314,7 +1330,7 @@ function bindStep(k, st){
   const save = async (step, payload, btn) => {
     if (btn) btn.disabled = true;
     try { const r = await call('saveMission', Object.assign({ siteId: st.id, step }, payload)); d.note = r.note; if (r.cum) d.cum = r.cum; S.ms.open = 0;
-      drawMission(st); if (step === 3) showReport(true); else toast('저장했습니다.'); }
+      drawMission(st); if (step === 3 && !S.dealer) showReport(true); else toast(step === 3 ? '마감을 저장했습니다. 수고하셨습니다!' : '저장했습니다.'); }
     catch(e){ toast(e.message, 3000); if (btn) btn.disabled = false; }
   };
   if (k === 1) {
@@ -1328,6 +1344,60 @@ function bindStep(k, st){
   } else {
     $('#s3save').onclick = () => { const p = { sales: vals('r'), memo: $('#s3memo').value.trim() }; if (!p.memo) { toast('특이사항을 입력하세요. 없으면 "없음"이라고 적어주세요.', 2600); return; } save(3, p, $('#s3save')); };
   }
+}
+
+/* =========================================================
+ * 대리점 직원 입력 — 링크(?k=)로 들어오면 로그인 없이 그 Site의 오늘 미션만
+ * ========================================================= */
+function dealerInit(k){
+  S.dealer = { k, pin: store.get('ax_dpin_' + k) || '', name: store.get('ax_dname') || '' };
+  S.user = { name: S.dealer.name, role: '대리점' };
+  document.body.classList.add('dealer');
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('header.top .t').textContent = 'KT 운영 Site 미션 입력';
+  const st = { v: 'dpin' }; history.replaceState(st, ''); S.navState = st;
+  if (S.dealer.pin && S.dealer.name) dealerEnter(true); else show(st, true);
+}
+function renderDealerPin(msg){
+  const d = S.dealer;
+  $('#v-sub').innerHTML = `<div class="card deco" style="margin-top:12px"><div class="h2" style="margin:0 0 4px">미션 입력</div>
+      <div class="muted">담당 KT 직원에게 받은 PIN 4자리와 이름을 입력하세요.</div>
+      <div class="field mt12"><label>이름<span class="req">*</span></label><input class="inp" id="dName" value="${esc(d.name)}" placeholder="예: 홍길동" autocomplete="name"></div>
+      <div class="field"><label>PIN 4자리<span class="req">*</span></label><input class="inp pinin" id="dPin" inputmode="numeric" maxlength="4" pattern="[0-9]*" value="" placeholder="● ● ● ●" autocomplete="one-time-code"></div>
+      ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+      <button class="btn mt12" id="dGo">입력 시작</button></div>
+    <div class="muted" style="text-align:center;font-size:12px;margin-top:10px">이 화면은 해당 Site의 오늘 미션 입력 전용입니다.</div>`;
+  $('#dGo').onclick = () => { d.name = $('#dName').value.trim(); d.pin = $('#dPin').value.trim();
+    if (!d.name) { toast('이름을 입력하세요.'); return; } if (!/^\d{4}$/.test(d.pin)) { toast('PIN 4자리를 입력하세요.'); return; }
+    dealerEnter(false); };
+  $('#dPin').onkeydown = e => { if (e.key === 'Enter') $('#dGo').click(); };
+}
+async function dealerEnter(auto){
+  const d = S.dealer; S.user.name = d.name;
+  $('#v-sub').classList.remove('hidden'); $('#v-sub').innerHTML = '<div class="spinner"></div>';
+  try {
+    const r = await call('mission', {});
+    store.set('ax_dname', d.name); store.set('ax_dpin_' + d.k, d.pin);
+    S.ms = { id: r.site.id, open: r.site.tf === 'B' && !r.note ? 3 : 0, data: r };
+    const st = { v: 'mission', tf: r.site.tf, id: r.site.id }; history.replaceState(st, ''); S.navState = st; drawMission(st);
+  } catch(e){ store.del('ax_dpin_' + d.k); d.pin = ''; const st = { v: 'dpin' }; history.replaceState(st, ''); S.navState = st; renderDealerPin(e.message); }
+}
+/** KT 직원: 대리점 입력 링크 발급·공유 */
+async function openSiteLink(x, reissue){
+  modal('<div class="spinner"></div>');
+  let r; try { r = await call('siteLink', { siteId: x.id, reissue: !!reissue }); } catch(e){ closeModal(); toast(e.message, 3000); return; }
+  const url = location.origin + location.pathname.replace(/index\.html$/, '') + '?k=' + r.key;
+  const msg = `[KT] ${r.name} 미션 입력 링크\n${url}\n(링크를 열고 PIN 4자리와 이름을 입력하세요)`;
+  const cp = async (t, done) => { try { await navigator.clipboard.writeText(t); } catch(e){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast(done); };
+  modal(`<h3>대리점 입력 링크</h3><div class="muted">${esc(r.name)} · 이 Site의 오늘 미션만 입력할 수 있습니다.${r.end ? ' 운영기간(~' + esc(mdShort(r.end)) + ')이 끝나면 자동으로 막힙니다.' : ''}</div>
+    <div class="lnkbox"><div class="lk">${esc(url)}</div><div class="pinv"><span>PIN</span><b>${esc(r.pin)}</b></div></div>
+    <div class="qbtns"><a class="pri" id="lkSms" href="sms:?body=${encodeURIComponent(msg)}">문자로 링크 보내기<small>PIN은 따로 알려주세요</small></a><a id="lkCopy" href="#">링크 복사<small>카톡 등에 붙여넣기</small></a></div>
+    <div class="acts"><button class="btn ghost" id="lkPin">PIN 복사</button><button class="btn ghost danger" id="lkNew">재발급</button></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">재발급하면 이전 링크와 PIN은 바로 쓸 수 없게 됩니다.</div>
+    <button class="btn ghost mt12" data-close>닫기</button>`);
+  $('#lkCopy').onclick = e => { e.preventDefault(); cp(msg, '링크를 복사했습니다.'); };
+  $('#lkPin').onclick = () => cp(r.pin, 'PIN을 복사했습니다.');
+  $('#lkNew').onclick = () => { if (confirm('새 링크와 PIN을 만들까요? 이전 링크는 바로 막힙니다.')) openSiteLink(x, true); };
 }
 
 /** 실적 보고 문구 — 입력한 내용으로 만들어 복사·붙여넣기 */
@@ -1849,6 +1919,8 @@ if (LIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.j
  * 시작
  * ========================================================= */
 (async function init(){
+  const dk = new URLSearchParams(location.search).get('k');
+  if (dk) { dealerInit(dk); return; }
   if (!LIVE) $('#demoBox').classList.remove('hidden');
   const t = store.get('ax_token');
   if (t) {
@@ -2007,6 +2079,14 @@ const Mock = (function(){
     if (action === 'requestCode') { if (!/@kt\.com$/.test(String(p.email))) return fail('@kt.com 회사 메일 주소를 입력하세요.'); return ok({ sent: true, message: p.email + ' 로 인증번호를 보냈습니다. 10분 안에 입력하세요. (미리보기: kim@kt.com / jung@kt.com / maeng@kt.com)' }); }
     if (action === 'verifyCode') { const u0 = users.find(u => u.email === String(p.email)); if (!u0 || String(p.code) !== '123456') return fail('인증번호가 맞지 않습니다. (미리보기 번호 123456, 메일 kim@kt.com / jung@kt.com / maeng@kt.com)'); const tk = 'demo' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); sessions[tk] = u0.emp; return ok({ token: tk, user: u0, days: 30 }); }
     if (action === 'logout') { delete sessions[token]; return ok({}); }
+    if (/^d(Get|Save|Photo)$/.test(action)) { // 미리보기: 링크 0000…(40자) + PIN 1234 → 첫 Site
+      const x = p.k === '0'.repeat(40) ? msites[0] : msites.find(y => y.lk && y.lk === p.k); if (!x) return fail('만료되었거나 재발급된 링크입니다.');
+      if (String(p.pin) !== (p.k === '0'.repeat(40) ? '1234' : x.lp)) return fail('PIN이 맞지 않습니다. (1/5)');
+      if (action === 'dSave' && !String(p.name || '').trim()) return fail('이름을 입력하세요.');
+      const emp = 'D-' + x.id; if (!users.find(y => y.emp === emp)) users.push({ emp, name: '', role: '대리점', dept: '', email: '' });
+      users.find(y => y.emp === emp).name = String(p.name || '') + '(대리점)'; sessions.__d = emp;
+      const r = JSON.parse(this.api('__d', { dGet: 'mission', dSave: 'saveMission', dPhoto: 'missionPhoto' }[action], Object.assign({}, p, { siteId: x.id })));
+      if (r.ok && r.data.site) { r.data.site.canEdit = false; delete r.data.site.by; } return JSON.stringify(r); }
     const u = userOf(sessions[token]); if (!u) return fail('로그인이 필요합니다.', true);
     if (action === 'testPush' || action === 'registerDevice') return fail('미리보기에서는 푸시를 보낼 수 없습니다.');
     if (action === 'bootstrap') return ok({ user: u, config: { aiEnabled: true }, lists: { regions:['평택','오산','화성','안성'], segments:['아파트','소상공인','빌라/연립'], statuses:['신규','방문예정','접촉완료','제안','리드전환','보류','제외'], actTypes:['방문','전화'], results:['긍정','보류','거절','정보수집'] },
@@ -2045,6 +2125,9 @@ const Mock = (function(){
     if (action === 'deleteSite') { const x = msites.find(y => y.id === p.id); if (!x || !(u.role === '관리자' || x.by === u.emp)) return fail('등록한 사람과 관리자만 지울 수 있습니다.'); x.del = true; return ok({ ok: true }); }
     if (action === 'mission') { const x = msites.find(y => y.id === p.siteId && !y.del); if (!x) return fail('현장을 찾을 수 없습니다.'); const td = mdate(), yd = mdate(-1);
       return ok({ site: Object.assign({}, x, { canEdit: u.role === '관리자' || x.by === u.emp }), date: td, note: (mnotes[td] || {})[x.id] ? mout(Object.assign({ tf: x.tf }, mnotes[td][x.id])) : null, yesterday: mout((mnotes[yd] || {})[x.id]), cum: mcum(x) }); }
+    if (action === 'siteLink') { const x = msites.find(y => y.id === p.siteId); if (!x) return fail('Site 없음'); if (x.by !== u.emp && u.role !== '관리자') return fail('Site 등록자와 관리자만 링크를 발급할 수 있습니다.');
+      if (p.reissue || !x.lk) { x.lk = Array.from({ length: 40 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); x.lp = String(Math.floor(Math.random() * 10000)).padStart(4, '0'); }
+      return ok({ key: x.lk, pin: x.lp, name: x.name, end: x.end }); }
     if (action === 'saveMission') { const sx = msites.find(y => y.id === p.siteId); if (sx && sx.tf === 'B' && p.step !== 3) return fail('B-TF는 실적·특이사항만 입력합니다.'); const td = mdate(); mnotes[td] = mnotes[td] || {}; const n = mnotes[td][p.siteId] = mnotes[td][p.siteId] || {}; const hm = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
       if (p.step === 1) { if (p.remove) delete n.s1; else if (!p.image) return fail('사진을 올려주세요.'); else n.s1 = { img: p.image, at: hm }; }
       if (p.step === 2) { if (!p.good || !p.bad || !sum4(p.goal)) return fail('잘한 점·아쉬운 점·오늘 목표를 모두 입력하세요.'); n.s2 = { good: p.good, bad: p.bad, goal: p.goal, at: hm }; }

@@ -1114,16 +1114,22 @@ function drawFields(){
       </div>
       <div class="hint">연락처는 지사 직원만 볼 수 있습니다. 메모에는 전화번호를 쓰지 마세요.</div>
     </div>
-    <div class="field"><label for="fPhoto">사진 (선택)</label>
-      <input id="fPhoto" type="file" accept="image/*">
-      ${f.photo ? `<img class="photo-prev" src="${f.photo}" alt="첨부 사진 미리보기">` : ''}
+    <div class="field"><label>사진 (선택)</label>
+      ${f.photo ? `<div class="phprev" style="margin-bottom:8px"><img src="${f.photo}" alt="첨부 사진 미리보기"></div>` : ''}${photoPickers('fPh', !!f.photo)}
     </div>`;
   $$('#fFields .chip').forEach(c => c.onclick = () => { const k = c.dataset.k; f[k] = (f[k] === c.dataset.v && k === 'result') ? '' : c.dataset.v; f.touched[k] = true; drawFields(); });
   $('#fDate').onchange = e => { f.date = e.target.value; };
   $('#kName').oninput = e => { f.keyName = e.target.value; };
   $('#kRole').oninput = e => { f.keyRole = e.target.value; f.touched.keyRole = true; };
   $('#kTel').oninput = e => { f.keyTel = e.target.value; };
-  $('#fPhoto').onchange = async e => { const file = e.target.files[0]; if (!file) return; try { f.photo = await compress(file); drawFields(); } catch(err){ toast('사진을 읽지 못했습니다.'); } };
+  const onPh = async e => { const file = e.target.files[0]; if (!file) return; try { f.photo = await compress(file); drawFields(); } catch(err){ toast('사진을 읽지 못했습니다.'); } };
+  $('#fPhCam').onchange = onPh; $('#fPhGal').onchange = onPh; if ($('#fPhDel')) $('#fPhDel').onclick = () => { f.photo = ''; drawFields(); };
+}
+/** 사진 고르기 버튼(카메라·갤러리·삭제) — 모든 화면 공통 */
+function photoPickers(id, has){
+  const st = 'display:inline-flex;align-items:center;justify-content:center;flex:1';
+  return `<div class="acts"><label class="btn ${has ? 'ghost' : ''} sm" for="${id}Cam" style="${st}">카메라</label><label class="btn ghost sm" for="${id}Gal" style="${st}">갤러리</label>${has ? `<button class="btn ghost sm" id="${id}Del" type="button">삭제</button>` : ''}</div>
+    <input type="file" id="${id}Cam" accept="image/*" capture="environment" class="hidden"><input type="file" id="${id}Gal" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="hidden">`;
 }
 function compress(file){
   return new Promise((res, rej) => {
@@ -1325,8 +1331,7 @@ function stepper(id, val, hint){ const i = Number(id.slice(-1)); return `<div cl
 function stepForm(k, n){
   const y = S.ms.data.yesterday;
   if (k === 1) { const has = n.step1;
-    const pickers = `<div class="acts"><label class="btn ${has ? 'ghost' : ''} sm" for="phCam" style="display:inline-flex;align-items:center;justify-content:center;flex:1">카메라</label><label class="btn ghost sm" for="phGal" style="display:inline-flex;align-items:center;justify-content:center;flex:1">갤러리</label>${has ? '<button class="btn ghost sm" id="phDel">삭제</button>' : ''}</div>
-      <input type="file" id="phCam" accept="image/*" capture="environment" class="hidden"><input type="file" id="phGal" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="hidden">`;
+    const pickers = photoPickers('ph', has);
     return `${has ? `<div class="phprev"><img id="phImg" alt="오늘 스케줄 사진"><div class="stamp">${esc(has.at)} 업로드</div></div>` : ''}${pickers}`; }
   if (k === 2) { const s = n.step2 || {}, g = s.goal || [0, 0, 0, 0];
     return `${y && y.step3 ? `<div class="yest"><b>어제 실적 (MUIT)</b> ${muit(y.step3.sales)}${y.step3.memo ? '<br>' + esc(y.step3.memo) : ''}</div>` : ''}
@@ -1563,7 +1568,7 @@ function renderBobForm(st){
   const inp = (id, k, ph, extra) => `<input id="${id}" class="inp" data-k="${k}" placeholder="${ph}" value="${esc(f[k] || '')}" autocomplete="off" ${extra || ''}>`;
   const lab = (t, req) => `<label>${t}${req ? '<span class="req">*</span>' : ''}</label>`;
   const pills = (k, arr, multi) => `<div class="chips cwrap" data-pk="${k}" data-multi="${multi ? 1 : ''}">${arr.map(x => `<button class="chip ${(multi ? f[k].includes(x) : f[k] === x) ? 'on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-  const photos = (req) => `<div class="field">${lab('사진 (최대 5장)', req)}<div class="thumbs">${f.photos.map((p, i) => `<div><img src="${p}" alt="첨부 사진 ${i + 1}"><button data-del="${i}" aria-label="사진 삭제">×</button></div>`).join('')}${f.photos.length < 5 ? '<label class="addph" for="bPh">＋</label>' : ''}</div><input id="bPh" type="file" accept="image/*" multiple class="hidden"></div>`;
+  const photos = (req) => `<div class="field">${lab('사진 (최대 5장)', req)}<div class="thumbs">${f.photos.map((p, i) => `<div><img src="${p}" alt="첨부 사진 ${i + 1}"><button data-del="${i}" aria-label="사진 삭제">×</button></div>`).join('')}${f.photos.length < 5 ? '<label class="addph" for="bPh">＋</label>' : ''}</div><input id="bPh" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="hidden"></div>`;
   const rep = (who) => `<div class="h3">${who}</div>
     <div class="field">${lab('이름', 1)}${inp('bRn', 'repName', '이름')}</div>
     <div class="field">${lab('소속', 0)}${inp('bRd', 'repDept', '소속 (예: 고객기획팀)')}</div>

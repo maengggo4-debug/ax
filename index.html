@@ -121,6 +121,11 @@ body.dealer main{padding-bottom:40px}
 .lnkbox .lk{font-size:12.5px;word-break:break-all;color:var(--mute)}
 .pinv{display:flex;align-items:baseline;gap:10px;margin-top:8px}.pinv span{font-size:12px;font-weight:800;color:var(--mute)}.pinv b{font-size:30px;letter-spacing:8px}
 .siteacts .btn{padding:0 6px}
+.pill.to-x{background:var(--green);border-color:var(--green);color:#000;font-weight:800}.pill.to-o{background:#eee;color:#555;border-color:#ddd}.pill.to-kt{background:#000;color:var(--green);border-color:#000}.pill.to-n{color:var(--mute)}
+.tobox{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-top:10px}.tobox .r1{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.bli{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer;font:inherit;color:inherit}
+.bli:last-child{border-bottom:0}.bli .l1{display:flex;align-items:center;gap:6px}.bli .l1 b{font-size:15px}.bli .l1 .t{margin-left:auto;font-size:12px;color:var(--mute)}
+.bli .l2{font-size:13px;margin-top:2px}.bli .l3{font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sopts{margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
 #sOpts,#qKind{flex-wrap:wrap;overflow:visible}
 nav.tabs button.on{color:var(--ink);border-top-color:var(--green)}
@@ -681,7 +686,7 @@ async function renderRadar(){
       <input class="inp" id="rQ" placeholder="이름·동·주소 검색" value="${esc(r.q)}">
       <div class="seg2 mini" id="rView"><button data-v="list" class="${r.view!=='map'?'on':''}">목록</button><button data-v="map" class="${r.view==='map'?'on':''}">지도</button></div>
     </div>
-    <div class="rtools"><button class="fitbtn ${r.fitOnly ? 'on' : ''}" id="rFit"><i></i>테이블오더 적합 매장만</button><button class="sortbtn" id="rSort">정렬: <b>${esc(sortLabel(r.seg, r.sort))}</b> ▾</button></div>
+    <div class="rtools"><button class="fitbtn ${r.fitOnly ? 'on' : ''}" id="rFit" title="구인 매장 중 식당·주점이고 테이블오더가 없는 곳"><i></i>테이블오더 적합 매장만</button><button class="sortbtn" id="rSort">정렬: <b>${esc(sortLabel(r.seg, r.sort))}</b> ▾</button></div>
     <div id="rList"><div class="spinner"></div></div>`;
   bindPushBanner();
   $$('#rCity .chip[data-v]').forEach(b => b.onclick = () => { r.region = b.dataset.v; r.page = 1; renderRadar(); });
@@ -707,7 +712,16 @@ function openSortSheet(){
 const SKIND = [['all', '전체'], ['job', '구인 매장'], ['menuit', '메뉴잇 매장'], ['acted', '활동한 곳']];
 /** 테이블오더 적합: 앉아서 먹는 식당·주점 위주. 카페·디저트·포장/배달 전문·패스트푸드는 뺌 (구인 매장에만 적용) */
 const TO_UNFIT = ['카페', '커피', '디저트', '베이커리', '제과', '제빵', '빵', '도넛', '아이스크림', '빙수', '와플', '탕후루', '쥬스', '주스', '스무디', '공차', '도시락', '김밥', '샌드위치', '토스트', '샐러드', '배달', '포장', '테이크아웃', '픽업', '반찬', '떡', '편의점', '마트', '급식', '푸드트럭', '버거', '서브웨이'];
-const toFit = t => t.kind !== 'job' || !TO_UNFIT.some(k => (String(t.name) + ' ' + String(t.sub || '')).toLowerCase().includes(k));
+const toFit = t => t.kind !== 'job' || (!TO_UNFIT.some(k => (String(t.name) + ' ' + String(t.sub || '')).toLowerCase().includes(k)) && !(t.to && t.to.r === 'O'));
+/** 테이블오더 표시: 메뉴잇 매장은 O(메뉴잇), 구인 매장은 후기 확인 결과 */
+function toTag(t){
+  if (t.kind === 'menuit') return { txt: '테이블오더 O (메뉴잇)', cls: 'to-o' };
+  if (t.seg !== '소상공인') return null;
+  const o = t.to; if (!o) return { txt: '테이블오더 확인 전', cls: 'to-n' };
+  if (o.r === 'O') return { txt: '테이블오더 O' + (o.c ? ' (' + o.c + ')' : ''), cls: o.c === 'KT 하이오더' ? 'to-kt' : 'to-o' };
+  if (o.r === 'X') return { txt: '테이블오더 X', cls: 'to-x' };
+  return { txt: '테이블오더 ?', cls: 'to-n' };
+}
 const skindOk = (t, k) => (!S.radar.fitOnly || toFit(t)) && (k === 'all' || (k === 'acted' ? t.acts > 0 : t.kind === k));
 function filteredTargets(){
   const r = S.radar; let list = ((S.tcache && S.tcache.items) || []).filter(t => skindOk(t, r.kind || 'all'));
@@ -751,7 +765,7 @@ function targetCard(t){
   return `<button class="card deco tcard plink" data-id="${esc(t.id)}">
     <div class="trow">
       <div class="tmain">
-        <div><span class="pill">${esc(t.region)}시</span>${(t.tags || []).filter(x => (x !== t.sub || t.seg !== '빌라/연립') && x !== '신규 개업').map(x => ` <span class="pill ${x==='구인 중'||x==='메뉴잇'?'st-신규':''}">${esc(x)}</span>`).join('')}${t.seg === '빌라/연립' && t.sub ? ` <span class="pill">${esc(t.sub)}</span>` : ''}</div>
+        <div><span class="pill">${esc(t.region)}시</span>${(t.tags || []).filter(x => (x !== t.sub || t.seg !== '빌라/연립') && x !== '신규 개업').map(x => ` <span class="pill ${x==='구인 중'||x==='메뉴잇'?'st-신규':''}">${esc(x)}</span>`).join('')}${t.seg === '빌라/연립' && t.sub ? ` <span class="pill">${esc(t.sub)}</span>` : ''}${(g => g ? ` <span class="pill ${g.cls}">${esc(g.txt)}</span>` : '')(toTag(t))}</div>
         <div class="tname">${esc(t.name)}</div>
         <div class="sub">${esc(t.road || t.addr || t.dong || (t.noLoc ? '위치 미확인' : ''))}</div>
         <div class="muted">${esc(targetFacts(t))}</div>${t.link ? `<a class="linkbtn2" data-link href="${esc(t.link)}" target="_blank" rel="noopener" style="display:inline-block;margin:4px 0 0">근거 보기 ›</a>` : ''}
@@ -955,7 +969,14 @@ function drawPlaceInfo(d){
   else if (x.t) html = infoRows(targetFacts(x.t) ? [['정보', targetFacts(x.t)]] : []);
   const tt = t || x.t;
   if (tt && tt.jobUrl) html += `<a class="btn sm ghost mt8" href="${esc(tt.jobUrl)}" target="_blank" rel="noopener">구인 공고 보기</a>`;
+  if (String(x.id).charAt(0) === 'S') { const o = (tt && tt.to) || null; const g = toTag({ seg: '소상공인', to: o });
+    html += `<div class="tobox"><div class="r1"><span class="pill ${g.cls}">${esc(g.txt)}</span>${o && o.d ? `<span class="muted">확인 ${esc(md(o.d))}</span>` : ''}<button class="linkbtn2" id="toRe" style="margin:0 0 0 auto">다시 확인</button></div>
+      ${o && o.e ? `<div class="sub">${esc(o.e)}</div>` : '<div class="sub">블로그 후기로 테이블오더 사용 여부를 확인합니다.</div>'}${o && o.src ? `<a class="linkbtn2" href="${esc(String(o.src).split('\n')[0].split(' ').pop())}" target="_blank" rel="noopener" style="margin:4px 0 0">근거 후기 보기 ›</a>` : ''}</div>`; }
   $('#pInfo').innerHTML = html;
+  if ($('#toRe')) $('#toRe').onclick = async () => { const b = $('#toRe'); b.disabled = true; b.textContent = '확인 중…';
+    try { const r = await call('checkTorder', { id: x.id }); if (!d) d = { target: x.t || {} }; d.target = Object.assign({}, d.target || {}, { to: r.to }); if (x.t) x.t.to = r.to;
+      if (S.tcache) (S.tcache.items || []).forEach(i => { if (i.id === x.id) i.to = r.to; }); drawPlaceInfo(d); toast('확인했습니다.'); }
+    catch(e){ toast(e.message, 3000); b.disabled = false; b.textContent = '다시 확인'; } };
 }
 async function loadPlaceHistory(){
   const x = S.place;
@@ -1192,7 +1213,7 @@ function drawSites(tf){
       <div class="muitrow"><div class="muitbar"><span>오늘 실적 (MUIT)</span><b>${muit(sales)}</b></div><button class="btn sm" id="tfAdd${tf}">＋ 운영 Site 등록</button></div>`;
     $('#tfAdd' + tf).onclick = () => siteSheet(tf);
     const up = flt(st.upcoming || []);
-    box.innerHTML = (list.length ? list.map(siteCard).join('') : `<div class="empty">${all.length ? '조건에 맞는 Site가 없습니다.' : `운영 중인 Site가 없습니다.<br><span class="muted">오른쪽 위 "＋ 운영 Site 등록"으로 추가하세요.</span>`}</div>`)
+    box.innerHTML = (list.length ? list.map(siteCard).join('') : `<div class="empty">${all.length ? '조건에 맞는 Site가 없습니다.' : `운영 중인 Site가 없습니다.<br><span class="muted">"＋ 운영 Site 등록"으로 추가하세요.</span>`}</div>`)
       + (up.length ? `<div class="h3">시작 전 <span class="muted" style="font-size:14px">${up.length}곳</span></div>${up.map(siteCard).join('')}` : '');
   }
   $$('#tfList' + tf + ' .msite').forEach(c => c.onclick = () => show({ v: 'mission', tf, id: c.dataset.id }));
@@ -1282,7 +1303,7 @@ function drawMission(st){
     ${S.dealer ? `<div class="muted" style="margin:6px 0">작성자: <b>${esc(S.dealer.name)}</b> · <button class="linkbtn2" id="dOut" style="display:inline;margin:0">다른 이름으로</button></div>` : ''}
     <div class="dayban"><b>${todayKo()}</b><span class="prog">${msDone(n.done ? n : null, x.tf) ? '<em>완료</em>' : `완료 <em>${done}</em>/${steps.length}`}</span></div>
     ${steps.map(sp => stepCard(sp[0], sp[1], n)).join('')}
-    ${n.step3 && !S.dealer ? '<button class="btn ghost mt12" id="mRpt">보고 문구 보기 · 복사</button>' : ''}
+    ${n.step3 && !S.dealer ? '<button class="btn ghost mt12" id="mRpt">보고 문구 보기</button>' : ''}
     <div style="height:16px"></div>`;
   $('#mBack').onclick = goBack; if (S.dealer) $('#mBack').remove();
   if ($('#mLink')) $('#mLink').onclick = () => openSiteLink(x);
@@ -1307,7 +1328,7 @@ function stepForm(k, n){
   const y = S.ms.data.yesterday;
   if (k === 1) { const has = n.step1;
     const pickers = `<div class="acts"><label class="btn ${has ? 'ghost' : ''} sm" for="phCam" style="display:inline-flex;align-items:center;justify-content:center;flex:1">카메라</label><label class="btn ghost sm" for="phGal" style="display:inline-flex;align-items:center;justify-content:center;flex:1">갤러리</label>${has ? '<button class="btn ghost sm" id="phDel">삭제</button>' : ''}</div>
-      <input type="file" id="phCam" accept="image/*" capture="environment" class="hidden"><input type="file" id="phGal" accept="image/*" class="hidden">`;
+      <input type="file" id="phCam" accept="image/*" capture="environment" class="hidden"><input type="file" id="phGal" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="hidden">`;
     return `${has ? `<div class="phprev"><img id="phImg" alt="오늘 스케줄 사진"><div class="stamp">${esc(has.at)} 업로드</div></div>` : ''}${pickers}`; }
   if (k === 2) { const s = n.step2 || {}, g = s.goal || [0, 0, 0, 0];
     return `${y && y.step3 ? `<div class="yest"><b>어제 실적 (MUIT)</b> ${muit(y.step3.sales)}${y.step3.memo ? '<br>' + esc(y.step3.memo) : ''}</div>` : ''}
@@ -1319,7 +1340,7 @@ function stepForm(k, n){
   return `<div class="pgrid">${MPRODS.map((p, i) => stepper('r' + i, v[i], g ? '목표 ' + g[i] : '')).join('')}</div>
     <div class="totbar"><span>실적 (MUIT)</span><b id="rTot">${muit(v)}</b></div>
     <div class="field"><label>특이사항<span class="req">*</span></label><textarea id="s3memo" class="voice" rows="2">${esc(s.memo || '')}</textarea></div>
-    <button class="btn" id="s3save">${solo ? (n.step3 ? '실적 수정' : '실적 저장') : (n.step3 ? '마감 수정' : '마감 저장')}</button>`;
+    <button class="btn" id="s3save">저장</button>`;
 }
 function bindStep(k, st){
   const d = S.ms.data, n = d.note || {};
@@ -1416,13 +1437,13 @@ function reportText(d){
   L.push('● 접수 (M/U/I/T)', `    -당일 : ${sum4(s3.sales)} [${j(s3.sales)}]`, `    -누적 : ${sum4(cum)} [${j(cum)}]`);
   L.push('● 특이사항');
   const memo = String(s3.memo || '').split('\n').map(t => t.trim()).filter(Boolean);
-  (memo.length ? memo.map(t => '-' + t.replace(/^-\s*/, '')) : ['-']).forEach(t => L.push(t));
+  (memo.length ? memo.map(t => '  -' + t.replace(/^-\s*/, '')) : ['  -']).forEach(t => L.push(t));
   return L.join('\n');
 }
-function showReport(saved){ copyPopup(saved ? '저장 완료' : '보고 문구', '아래 문구를 복사해서 붙여넣으세요.', reportText(S.ms.data)); }
+function showReport(saved){ copyPopup(saved ? '저장 완료' : '보고 문구 보기', '', reportText(S.ms.data)); }
 /** 저장·접수 완료 공통 팝업: 정리된 문구 + 복사 (A·B-TF 실적, BOB 접수) */
 function copyPopup(title, sub, txt, extra){
-  modal(`<h3>${esc(title)}</h3><div class="muted">${esc(sub)}</div>
+  modal(`<h3>${esc(title)}</h3>${sub ? `<div class="muted">${esc(sub)}</div>` : ''}
     ${txt ? `<pre class="rpt" id="rptT">${esc(txt)}</pre>` : ''}
     <div class="acts"><button class="btn ghost" data-close>닫기</button>${txt ? '<button class="btn" id="rptCopy">복사</button>' : ''}</div>
     ${(extra || []).map((x, i) => `<button class="linkbtn2" data-x="${i}" style="display:block;margin:12px auto 0">${esc(x[0])} ›</button>`).join('')}`);
@@ -1450,10 +1471,10 @@ function drawTfDash(){
   const q = S.tdash, d = q.data, day = d.period === 'day';
   const ov = (tf, k, val, sub) => `<button class="ovc ${q.tf===tf?'on':''}" data-tf="${tf}"><div class="k">${k}</div><div class="v">${val}</div><div class="s">${sub}</div></button>`;
   let html = `<div class="ovgrid g4">
-      ${ov('A', 'A-TF 실적', d.A.sum + '건', day ? `완료 ${d.A.done3}/${d.A.sites.length}` : `${d.A.sites.length} Site`)}
-      ${ov('B', 'B-TF 실적', d.B.sum + '건', day ? `완료 ${d.B.done3}/${d.B.sites.length}` : `${d.B.sites.length} Site`)}
-      ${ov('S', 'S-TF 활동', d.S.count + '건', `긍정 ${d.S.cnt['긍정'] || 0}`)}
-      ${ov('P', 'BOB 접수', (d.P ? d.P.count : 0) + '건', d.P ? `MIT ${d.P.byCat.mit} · SMB ${d.P.byCat.smb}` : '')}
+      ${ov('A', 'A-TF', d.A.sum + '건', day ? `완료 ${d.A.done3}/${d.A.sites.length}` : `${d.A.sites.length} Site`)}
+      ${ov('B', 'B-TF', d.B.sum + '건', day ? `완료 ${d.B.done3}/${d.B.sites.length}` : `${d.B.sites.length} Site`)}
+      ${ov('S', 'S-TF', d.S.count + '건', `긍정 ${d.S.cnt['긍정'] || 0}`)}
+      ${ov('P', 'BOB', (d.P ? d.P.count : 0) + '건', d.P ? `MIT ${d.P.byCat.mit} · SMB ${d.P.byCat.smb}` : '')}
     </div>`;
   html += q.tf === 'S' ? sDash(d.S) : q.tf === 'P' ? pDash(d.P) : mDash(q.tf, d[q.tf], day);
   $('#dBody').innerHTML = html;
@@ -1465,40 +1486,27 @@ function mDash(tf, D, day){
   const T = TFS[tf];
   if (!D.sites.length) return `<div class="empty">운영 중인 Site가 없습니다.</div>`;
   const rows = D.sites;
-  let h = `<div class="muitbar big"><span>실적 (MUIT)${D.goalSum ? ` · 목표 ${D.goalSum} · 달성 ${Math.round(D.sum / D.goalSum * 100)}%` : ''}</span><b>${muit(D.total)}</b></div>
-    <div class="card"><div class="h3 flush">마감 실적</div>
-    <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th>${MPRODS.map(p => `<th>${p}</th>`).join('')}<th>합계</th></tr></thead><tbody>
-    ${rows.map((r, i) => `<tr><td class="l"><span class="rk ${i===0&&r.salesSum?'r1':i===1&&r.salesSum?'r2':''}">${i+1}</span><button class="linkbtn2" data-site="${esc(r.id)}" style="display:inline;text-align:left;margin:0">${esc(r.name)}</button><div class="muted" style="font-size:11px;margin-left:26px">${esc([r.agency, r.player].filter(Boolean).join(' · '))}</div></td>${r.sales.map(n => `<td>${n}</td>`).join('')}<td><b>${r.salesSum}</b></td></tr>`).join('')}
-    </tbody><tfoot><tr><td class="l">전체</td>${D.total.map(n => `<td>${n}</td>`).join('')}<td>${D.sum}</td></tr></tfoot></table></div></div>`;
-  if (!day) return h;
+  let h = `<div class="muitbar big"><span>실적 (MUIT)${D.goalSum ? `<br>목표 ${D.goalSum} · 달성 ${Math.round(D.sum / D.goalSum * 100)}%` : ''}</span><b>${muit(D.total)}</b></div>`;
   const pill = ok => ok ? '<span class="ok3">완료</span>' : '<span class="miss">미완</span>';
-  if (tf === 'B') { h += `<div class="card"><div class="h3 flush">실적 입력 <span class="muted" style="font-size:13px">${D.done3}/${rows.length}</span></div>
-    <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th><th>실적·특이사항</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td class="l">${esc(r.name)}<div class="muted" style="font-size:11px">${esc(r.player || '')}</div></td><td>${pill(r.today && r.today.step3)}</td></tr>`).join('')}</tbody></table></div></div>`; }
-  else {
-  h += `<div class="card"><div class="h3 flush">미션 수행 <span class="muted" style="font-size:13px">${D.done3}/${rows.length}</span></div>
-    <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th><th>스케줄</th><th>복기·목표</th><th>마감</th><th>진행</th></tr></thead><tbody>
-    ${rows.map(r => { const t = r.today || {}; const c = t.done || 0; return `<tr><td class="l">${esc(r.name)}<div class="muted" style="font-size:11px">${esc(r.player || '')}</div></td><td>${pill(t.step1)}</td><td>${pill(t.step2)}</td><td>${pill(t.step3)}</td><td class="${c===3?'ok3':c?'':'miss'}">${c}/3</td></tr>`; }).join('')}
-    </tbody></table></div></div>`; }
-  const goals = rows.filter(r => r.today && r.today.step2);
-  if (goals.length) h += `<div class="card"><div class="h3 flush">목표·복기</div>${goals.map(r => { const s = r.today.step2; return `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(s.at)}</span></div>
-      <dl><dt>목표 (MUIT)</dt><dd><b>${muit(s.goal)}</b></dd>${s.good ? `<dt>잘한 점</dt><dd>${esc(s.good)}</dd>` : ''}${s.bad ? `<dt>아쉬운 점</dt><dd>${esc(s.bad)}</dd>` : ''}</dl></div>`; }).join('')}</div>`;
-  const memos = rows.filter(r => r.today && r.today.step3 && r.today.step3.memo);
-  if (memos.length) h += `<div class="card"><div class="h3 flush">특이사항</div>${memos.map(r => `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(r.today.step3.at)} · ${muit(r.today.step3.sales)}</span></div><div class="bd">${esc(r.today.step3.memo)}</div></div>`).join('')}</div>`;
-  const ph = rows.filter(r => r.today && r.today.step1);
-  if (ph.length) h += `<div class="card"><div class="h3 flush">스케줄 <span class="muted" style="font-size:13px">${ph.length}곳</span></div>${ph.map(r => `<div class="dcard"><div class="hd"><b>${esc(r.name)}</b><span class="pl">${esc(r.player || '')}</span><span class="tm">${esc(r.today.step1.at)}</span></div><button class="btn ghost sm mt8" data-ph="${esc(r.id)}">사진 보기</button></div>`).join('')}</div>`;
+  const nameBtn = r => `<button class="linkbtn2" data-site="${esc(r.id)}" style="display:inline;text-align:left;margin:0">${esc(r.name)}</button><div class="muted" style="font-size:11px">${esc(r.player || '')}</div>`;
+  if (day) {
+    if (tf === 'B') h += `<div class="card"><div class="h3 flush">일일 미션 수행 <span class="muted" style="font-size:13px">${D.done3}/${rows.length}</span></div>
+      <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th><th>실적·특이사항</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td class="l">${nameBtn(r)}</td><td>${pill(r.today && r.today.step3)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    else h += `<div class="card"><div class="h3 flush">일일 미션 수행 <span class="muted" style="font-size:13px">${D.done3}/${rows.length}</span></div>
+      <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th><th>스케줄</th><th>복기·목표</th><th>마감</th><th>진행</th></tr></thead><tbody>
+      ${rows.map(r => { const t = r.today || {}; const c = t.done || 0; return `<tr><td class="l">${nameBtn(r)}</td><td>${pill(t.step1)}</td><td>${pill(t.step2)}</td><td>${pill(t.step3)}</td><td class="${c===3?'ok3':c?'':'miss'}">${c}/3</td></tr>`; }).join('')}
+      </tbody></table></div></div>`;
+  }
+  h += `<div class="card"><div class="h3 flush">마감 실적</div>
+    <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th class="l">${T.unit}</th>${MPRODS.map(p => `<th>${p}</th>`).join('')}<th>합계</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td class="l"><span class="rk ${i===0&&r.salesSum?'r1':i===1&&r.salesSum?'r2':''}">${i+1}</span>${esc(r.name)}<div class="muted" style="font-size:11px;margin-left:26px">${esc([r.agency, r.player].filter(Boolean).join(' · '))}</div></td>${r.sales.map(n => `<td>${n}</td>`).join('')}<td><b>${r.salesSum}</b></td></tr>`).join('')}
+    </tbody><tfoot><tr><td class="l">전체</td>${D.total.map(n => `<td>${n}</td>`).join('')}<td>${D.sum}</td></tr></tfoot></table></div></div>`;
   return h;
 }
 function pDash(D){
   if (!D) return '<div class="empty">BOB 접수 정보를 불러오지 못했습니다.</div>';
-  const top = (o, n) => Object.keys(o || {}).map(k => [k, o[k]]).sort((a, b) => b[1] - a[1]).slice(0, n || 8);
-  const bars = (o, unit) => { const t = top(o); const mx = t.length ? t[0][1] : 1; return t.length ? t.map(([k, v]) => `<div class="hbar"><span class="hk">${esc(k)}</span><span class="hb"><i style="width:${Math.max(6, v / mx * 100)}%"></i></span><b>${v}${unit || ''}</b></div>`).join('') : '<div class="muted">없음</div>'; };
-  let h = `<div class="sumrow" style="grid-template-columns:repeat(3,1fr)"><div><b>${D.count}</b><span>접수</span></div><div><b>${D.byCat.mit}</b><span>모바일·인터넷·TV</span></div><div><b>${D.byCat.smb}</b><span>소상공인</span></div></div>`;
-  h += `<div class="card"><div class="h3 flush">관심 상품</div>${bars(D.products, '건')}</div>`;
-  h += `<div class="card"><div class="h3 flush">소속별 접수</div>${bars(D.depts, '건')}</div>`;
-  h += `<div class="card"><div class="h3 flush">처리 상태</div>${bars(D.status, '건')}</div>`;
-  h += `<div class="card"><div class="h3 flush">접수 목록</div>${D.items.length ? D.items.map(x => `<div class="dcard"><div class="hd"><b>${esc(x.title)}</b><span class="pill">${x.cat === 'smb' ? 'SMB' : 'MIT'}</span><span class="pl">${esc(x.who)}${x.dept ? ' · ' + esc(x.dept) : ''}</span><span class="tm">${esc(x.at)}</span></div><div class="bd">${esc(x.products || '')} · <b>${esc(x.status)}</b></div></div>`).join('') : '<div class="empty">접수가 없습니다.</div>'}</div>`;
-  return h;
+  return `<div class="sumrow" style="grid-template-columns:repeat(3,1fr)"><div><b>${D.count}</b><span>접수</span></div><div><b>${D.byCat.mit}</b><span>MIT</span></div><div><b>${D.byCat.smb}</b><span>소상공인</span></div></div>`;
 }
 function sDash(D){
   const c = D.cnt || {};
@@ -1530,8 +1538,20 @@ async function renderBob(){
     const r = await call('bobRecent', {});
     if (r.lists) { BOBL.mit = r.lists.mit; BOBL.smb = r.lists.smb; BOBL.carriers = r.lists.carriers; }
     Object.keys(BOBC).forEach(k => { const el = $('#bn-' + k); if (el) el.innerHTML = `${r.byCat[k] || 0}<small>이번 달</small>`; });
-    $('#bFeed').innerHTML = r.items.length ? r.items.map(x => `<div class="feed-li"><span class="t">${esc(ago(x.at))}</span><span class="c"><b>${esc(x.label)}</b> · ${esc(x.who)}${x.dept ? ' (' + esc(x.dept) + ')' : ''}${x.products ? ' · ' + esc(x.products) : ''}</span></div>`).join('') : '<div class="sub">아직 접수가 없습니다. 첫 접수를 해보세요.</div>';
+    $('#bFeed').innerHTML = r.items.length ? r.items.map(bobLi).join('') : '<div class="sub">아직 접수가 없습니다. 첫 접수를 해보세요.</div>';
+    bindBobLi('#bFeed');
   } catch(e){ $('#bFeed').innerHTML = `<div class="sub">${esc(e.message)}</div>`; }
+}
+/** BOB 접수 3줄: 유형 / 추천자 / 내용 요약 — 누르면 상세 팝업(복사) */
+function bobLi(x){
+  return `<button class="bli" data-track="${esc(x.track)}"><div class="l1"><b>${esc(x.kind || x.label)}</b><span class="pill">${esc(x.status || '접수')}</span><span class="t">${esc(ago(x.at))}</span></div>
+    <div class="l2">${esc(x.rec || '')}</div><div class="l3">${esc(x.sum || '')}</div></button>`;
+}
+function bindBobLi(sel){
+  $$(sel + ' .bli').forEach(b => b.onclick = async () => {
+    try { const r = await call('bobDetail', { track: b.dataset.track }); copyPopup('접수 내용', r.own ? '' : '다른 직원 접수라 고객 이름·연락처는 가려서 보입니다.', r.text); }
+    catch(e){ toast(e.message); }
+  });
 }
 function ago(at){
   const t = new Date(String(at).replace(' ', 'T') + ':00+09:00').getTime(); if (!t) return at;
@@ -1693,9 +1713,8 @@ async function renderBobMine(){
   $('#mBack').onclick = goBack;
   try {
     const r = await call('bobMine', {});
-    $('#mList').innerHTML = r.items.length ? r.items.map(x => `<div class="mine-li"><div class="r1"><span>${esc(x.title)}</span><span class="pill">${esc(x.status)}</span></div>
-      <div class="r2">${esc(x.track)} · ${esc(x.label)}${x.products ? ' · ' + esc(x.products) : ''}</div><div class="r2">${esc(x.at)}${x.route ? ' · 대리점 ' + (x.route === '①' ? '담당자 전달' : '직접 전달' + (x.agency ? '(' + esc(x.agency) + ')' : '')) : ''}${x.photos ? ' · 사진 ' + x.photos + '장' : ''}</div></div>`).join('')
-      : '<div class="sub">아직 접수한 건이 없습니다.</div>';
+    $('#mList').innerHTML = r.items.length ? r.items.map(bobLi).join('') : '<div class="sub">아직 접수한 건이 없습니다.</div>';
+    bindBobLi('#mList');
   } catch(e){ $('#mList').innerHTML = `<div class="sub">${esc(e.message)}</div>`; }
 }
 
@@ -2107,7 +2126,7 @@ const Mock = (function(){
         return Object.assign({ id, src: mp ? 'kakao' : o ? 'radar' : 'manual', name: b.a.target, addr: mp ? mp.addr : o ? o.addr : '', road: mp ? mp.road : '', lat: mp ? mp.lat : '', lng: mp ? mp.lng : '', seg: b.a.seg, oppId: o ? o.id : '', saved: true }, { acts: b.n, last: b.last, lastType: b.a.type }); }).sort((a,b) => b.last < a.last ? -1 : 1)); }
     if (action === 'analyzeNote') { const q = parseNote(p.text || ''); return ok({ ai: true, type: q.type || '', result: q.result || '', keyRole: q.keyRole || '', memo: summarizeNote(p.text || '').replace(/ \/ /g, ', ') }); }
     if (action === 'targets') { const st = {}; acts.forEach(a => { const x = st[a.placeId] = st[a.placeId] || { n: 0, last: '' }; x.n++; if (a.date >= x.last) { x.last = a.date; x.lastType = a.type; x.lastResult = a.result; } });
-      const items = targetsOf(p.seg || '아파트').filter(t => !p.region || t.region === p.region).map(t => { const o = Object.assign({}, t); delete o.apt; const x = st[t.id]; o.acts = x ? x.n : 0; if (x) { o.last = x.last; o.lastType = x.lastType; o.lastResult = x.lastResult; } return o; });
+      const items = targetsOf(p.seg || '아파트').filter(t => !p.region || t.region === p.region).map(t => { const o = Object.assign({}, t); delete o.apt; const x = st[t.id]; o.acts = x ? x.n : 0; if (x) { o.last = x.last; o.lastType = x.lastType; o.lastResult = x.lastResult; } if (o.seg === '소상공인') { const k = [...o.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 4; o.to = [{ r: 'O', c: '티오더', e: '후기에 티오더 태블릿 주문', d: today() }, { r: 'X', c: '', e: '직원이 주문을 받음', d: today() }, { r: '?', c: '', e: '최근 2년 블로그 후기 없음', d: today() }, null][k]; } return o; });
       return ok({ seg: p.seg, items, updated: today() }); }
     if (action === 'updateActivity') { const a = acts.find(x => x.id === p.id); if (!a) return fail('활동을 찾을 수 없습니다.'); if (!canEditAct(u, a)) return fail('본인 기록 또는 관리자만 수정할 수 있습니다.');
       Object.assign(a, { type: p.type || a.type, result: p.result || '', date: p.date || a.date, memo: p.memo || '', keyName: p.keyName || '', keyRole: p.keyRole || '', keyTel: p.keyTel || '' }); return ok({ id: a.id }); }
@@ -2155,7 +2174,7 @@ const Mock = (function(){
       if (p.cat === 'smb' && (!p.shop || !p.addr)) return fail('상호명·주소를 입력하세요.');
       const d = new Date(); const track = pre + '-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + '-' + String(Math.floor(rnd() * 1e6)).padStart(6, '0');
       const label = { building: '빌딩영업 현장 제보', mit: '모바일·인터넷·TV', smb: '소상공인' }[p.cat];
-      bobs.unshift({ track, cat: p.cat, label, emp: u.emp, at: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
+      bobs.unshift({ track, cat: p.cat, label, emp: u.emp, recName: p.repName || u.name, memo: p.memo || '', carrier: p.carrier || '', target: p.target || '', at: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
         title: p.cat === 'building' ? p.bname : p.cat === 'smb' ? p.shop : p.target.charAt(0) + '*' + (p.target.length > 2 ? p.target.slice(-1) : '') + ' 고객', products: (p.products || []).join(', '),
         who: String(p.repName || u.name).charAt(0) + '*' + String(p.repName || u.name).slice(-1), dept: p.repDept || '', route: p.cat === 'building' ? '' : (p.route === 2 ? '②' : '①'), agency: p.agency || '', photos: (p.photos || []).length, status: '접수' });
       if (p.activityId) { const a = acts.find(x => x.id === p.activityId); if (a) a.bob = true; }
@@ -2163,11 +2182,15 @@ const Mock = (function(){
       return ok({ track, label, text, sent: { telegram: false, push: 1 } });
     }
     if (action === 'bobAnalyze') { const t = String(p.text || ''); const list = p.cat === 'smb' ? ['하이오더','서빙로봇','POS','CCTV','모바일','인터넷','TV','전화','기타'] : ['모바일','유심','인터넷','TV']; return ok({ ai: true, products: list.filter(x => t.includes(x)), carrier: /SKT|에스케이/.test(t) ? 'SKT' : '', memo: t.replace(/01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) }); }
-    if (action === 'bobMine') return ok({ items: bobs.filter(x => x.emp === u.emp) });
-    if (action === 'bobRecent') { const by = { mit: 0, smb: 0 }; bobs.forEach(x => by[x.cat]++); return ok({ month: bobs.length, byCat: by, items: bobs.slice(0, 15).map(x => ({ cat: x.cat, label: x.label, at: x.at, who: x.who, dept: x.dept, products: x.products })) }); }
+    const bline = x => Object.assign({}, x, { kind: String(x.products || '').split(', ').filter(Boolean).join('·') || x.label, rec: (x.recName || x.who) + (x.dept ? ' (' + x.dept + ')' : ''), sum: x.memo || (x.cat === 'smb' ? x.title : '현재 ' + (x.carrier || 'SKT')) });
+    if (action === 'bobMine') return ok({ items: bobs.filter(x => x.emp === u.emp).map(bline) });
+    if (action === 'bobDetail') { const x = bobs.find(y => y.track === p.track); if (!x) return fail('접수를 찾을 수 없습니다.'); const own = x.emp === u.emp;
+      return ok({ own, text: ['[BOB 접수] ' + x.label, '', '● 추적번호 : ' + x.track, '● 접수일시 : ' + x.at, '● ' + (x.cat === 'smb' ? '매장 : ' + x.title : '고객 : ' + (own ? (x.target || x.title) + ' / 010-1234-5678' : x.title + ' / 010-****-5678')), '● 관심상품 : ' + x.products, '● 추천자 : ' + (x.recName || x.who) + (x.dept ? ' (' + x.dept + ')' : ''), '● 처리상태 : ' + (x.status || '접수'), '● 메모', '  -' + (x.memo || '')].join('\n') }); }
+    if (action === 'bobRecent') { const by = { mit: 0, smb: 0 }; bobs.forEach(x => by[x.cat]++); return ok({ month: bobs.length, byCat: by, items: bobs.slice(0, 15).map(bline) }); }
     if (action === 'deleteActivity') { const i = acts.findIndex(x => x.id === p.id); if (i < 0) return fail('활동을 찾을 수 없습니다.'); if (!canEditAct(u, acts[i])) return fail('본인 기록 또는 관리자만 삭제할 수 있습니다.'); acts.splice(i, 1); return ok({ ok: true }); }
     if (action === 'apts') { const st = {}; acts.forEach(a => { if (String(a.placeId).charAt(0) !== 'A') return; const x = st[a.placeId] = st[a.placeId] || { n: 0, last: '' }; x.n++; if (a.date >= x.last) { x.last = a.date; x.lastType = a.type; x.lastResult = a.result; } });
       return ok({ items: mapts.filter(a => !p.region || a.region === p.region).map(a => { const o = Object.assign({}, a, { code: a.code.slice(1) }); const x = st['A' + o.code]; if (x) { o.acts = x.n; o.last = x.last; o.lastType = x.lastType; o.lastResult = x.lastResult; } return o; }), updated: today() }); }
+    if (action === 'checkTorder') return ok({ to: { r: 'X', c: '', e: '후기에 직원이 주문을 받는다는 내용', src: '블로그 https://blog.naver.com/x', d: today() } });
     if (action === 'placeDetail') { const id = String(p.id); const ma = id.charAt(0) === 'A' ? mapts.find(a => a.code === id) : null; const o = id.charAt(0) === 'O' ? opps.find(x => 'O' + x.id === id) : null; const mp = mplaces.find(m => m.id === id);
       const list = acts.filter(a => a.placeId === id && seeAct(u, a)).sort((a,b) => b.at < a.at ? -1 : 1).map(a => ({ id: a.id, at: a.at, date: a.date, name: a.name, type: a.type, result: a.result, memo: a.memo, bob: a.bob, keyName: a.keyName || '', keyRole: a.keyRole || '', keyTel: a.keyTel || '', canEdit: canEditAct(u, a) }));
       const tt = 'AVS'.includes(id.charAt(0)) ? tById(id) : null;
